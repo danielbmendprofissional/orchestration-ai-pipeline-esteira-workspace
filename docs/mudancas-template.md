@@ -6,7 +6,7 @@ Levantadas no discovery da Esteira (ADR-0008) e **reescritas em 2026-11-16** par
 
 **Pendências abertas** (uma por linha, para o `/situacao` e o `/proximo` contarem):
 
-- [ ] **1.1** Definir o formato do envio do `consolidated.json` e das análises (`esteira-gate`) e do `esteira-resultado` (fatia E2).
+- [ ] **1.1** Implementar no template-ci os jobs `esteira-gate` e `esteira-resultado` e a conversão do `consolidated.json`, conforme `docs/contrato-gate-e-resultado.md` (formato definido na E2; servidor pronto, issue no template-ci a abrir).
 - [ ] **3.** `esteira-abrir` devolver a configuração do projeto por Ambiente e Destino, e deploy por Destino em child pipeline dinâmico.
 - [ ] **4.2** Backup pré-publicação (`pg_dump` antes das migrations de produção, guardando os 3 últimos).
 - [ ] **5 e 5.1** Agentes de code-review, security e qa no CI, e os insumos das Notas de entrega (OpenAPI, rotas, screenshots).
@@ -40,16 +40,19 @@ Levantadas no discovery da Esteira (ADR-0008) e **reescritas em 2026-11-16** par
 | Job | Onde | Esteira responde |
 |---|---|---|
 | `esteira-abrir` (**feito**) | `controlar-pipeline`, antes de qualquer build/deploy dos processos do bot | OK + `feature_flags` do Ambiente, ou `4xx` com motivo (sem Entrega aberta, Ambiente ocupado, rollback em curso, papel, Atalho, dependência front/API) |
-| `esteira-gate` (a definir) | depois do stage `security`, antes do deploy | OK / erro; a Política de segurança passa a ser a autoridade do bloqueio |
-| `esteira-resultado` (a definir) | depois do deploy/verify | só registra; barra a próxima promoção |
+| `esteira-gate` (contrato na E2) | depois do stage `security`, antes do deploy | `200` com `decisao` e `contagem`, ou `409 gate.bloqueado`/`gate.analise-com-erro` e demais 4xx; a Política de segurança é a autoridade do bloqueio, e o gate vale também no Atalho |
+| `esteira-resultado` (contrato na E2) | depois do deploy/verify | só registra (sempre `200` quando válido); em qa/hml a Etapa vira `bloqueada` e `esteira-abrir` recusa a próxima promoção (`pipeline.etapa-anterior-bloqueada`); em produção nunca bloqueia |
 
 - Falha de rede = job vermelho em **todos** os ambientes, sem bypass. Exceção explícita: `ESTEIRA_FALLBACK=true` (repositórios da própria Esteira).
 - Até `esteira-gate` existir, o `security-gate` local decide (`SECURITY_FAIL_ON`) e o relatório é só artifact; isso fecha a pendência 1 do README ("report-api") quando o envio das Análises for implementado.
 
-### 1.1 O que falta definir
+### 1.1 Formato definido (E2); falta o lado do template
 
-- Formato do envio de `consolidated.json` + análises dos agentes no `esteira-gate`.
-- Formato do `esteira-resultado` (rollout, smoke de leitura, DAST ativo no qa / passivo no hml, agente de qa).
+Contrato completo em `docs/contrato-gate-e-resultado.md` (corpo, respostas, códigos, limites, conversão de severidade).
+
+- `esteira-gate`: uma Análise por ferramenta/agente (`fonte`, `tipo`, `escopo: artefato`, `veredito`, Achados); `Severity` do `consolidated.json` convertida para `critical|high|medium|low|info` (outro valor = `422`).
+- `esteira-resultado`: mesmo corpo com `escopo: deploy` e `destino` por Análise (rollout, health, smoke, DAST — ativo no qa, passivo no hml —, agente de qa).
+- Falta no template: os dois jobs, a conversão, e tratar `pipeline.etapa-anterior-bloqueada` do `esteira-abrir`.
 
 ## 2. Autenticação por `id_tokens`
 
@@ -82,7 +85,7 @@ Disparo é por **Artefato novo** (um `fluxo`), não por ambiente.
 
 ## 6. Falso positivo sai do repositório (feito no fallback)
 
-- Para projetos da Esteira, exceção vira **Exceção** na Esteira (aprovador e validade); o `security-gate` deixa de aplicar `.security-ignore` e a Esteira marca os achados cobertos na resposta do `esteira-gate` (depende do item 1.1).
+- Para projetos da Esteira, exceção vira **Exceção** na Esteira (aprovador e validade); o `security-gate` deixa de aplicar `.security-ignore` e a Esteira desconta os Achados cobertos na decisão do `esteira-gate` (contrato do item 1.1 definido na E2; as Exceções em si entram na E2b, até lá nada é coberto e o job envia todos os Achados).
 - `.security-ignore` continua valendo só no modo fallback.
 
 ### 6.1 A própria Esteira
@@ -93,7 +96,7 @@ Disparo é por **Artefato novo** (um `fluxo`), não por ambiente.
 
 - Imagem rodando o Claude Code CLI (`claude -p`) com as definições de agente do projeto (`.claude/agents/review.md`, `security.md`, `qa.md`), modelo via OmniRoute (`ANTHROPIC_BASE_URL` + key em variável mascarada do grupo; nunca a assinatura) — ADR-0017.
 - Jobs: `agent-code-review` e `agent-security` antes do `esteira-gate`; `agent-qa` depois do deploy no qa, antes do `esteira-resultado`.
-- Saída em JSON no formato de Análise (spec E2). Respeitar o teto de custo por execução devolvido pelo `esteira-abrir`.
+- Saída em JSON no formato de Análise (`tipo: agente`, `custo_usd` opcional; ver `docs/contrato-gate-e-resultado.md`). Erro do agente é só registrado; quem bloqueia é a Política. Respeitar o teto de custo por execução devolvido pelo `esteira-abrir`.
 - Substitui o princípio "nenhuma IA roda no CI" do README; o gate local continua.
 
 ## 9. Toda MR referencia uma issue (pendente)
