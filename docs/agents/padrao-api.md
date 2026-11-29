@@ -20,7 +20,7 @@ Default de toda `<projeto>-api` nascida deste template — o mesmo que Valuto e 
 - **Nenhum token no navegador.** Só o cookie opaco `<projeto>_session` (httpOnly, `SameSite=Strict`, `Secure` fora de dev). Access/refresh/id token ficam no Redis (`Redis:KeyPrefix`), indexados pela sessão.
 - Login: Authorization Code + PKCE `S256` na tela do Keycloak (realm `<projeto>`, client confidencial `<projeto>-api`, criados pelo agent `local-environment-config`). Nunca formulário de senha no front.
 - Endpoints: `GET /api/v1/auth/login` (302 pro Keycloak) · `GET /api/v1/auth/callback` (troca o code, cria a sessão, seta o cookie) · `POST /api/v1/auth/refresh` (sem body) · `GET /api/v1/auth/logout` (encerra a sessão local + end-session do Keycloak) · `GET /api/v1/usuarios/me`.
-- Middleware de sessão popula o usuário atual a partir do token no Redis; token expirado → `401` com `code: auth.access-token-expired` (sem refresh síncrono). Refresh com rotação e reuse detection (revoga todas as sessões do usuário).
+- Middleware de sessão popula o usuário atual a partir do token no Redis; token expirado → `401` com `code: auth.access-token-expired` (sem refresh síncrono). Refresh com rotação; a reuse detection fica no Keycloak (revogação do token reusado) e o BFF, no `invalid_grant`, encerra só a sessão do cookie (B4). Provedor fora do ar no refresh → `503` `auth.provedor-indisponivel`.
 - Front e API na **mesma origem** (`/api` pelo Ingress no cluster, pelo proxy do `ng serve` em dev): o cookie `SameSite=Strict` funciona sem CORS com credenciais.
 
 ## Permissões
