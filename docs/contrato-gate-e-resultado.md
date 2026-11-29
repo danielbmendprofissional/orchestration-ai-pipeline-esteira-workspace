@@ -65,7 +65,7 @@ Valores aceitos em `severidade`, sem diferenciar maiúsculas: `critical`, `high`
 { "decisao": "liberado", "contagem": { "critica": 0, "alta": 0, "media": 2, "baixa": 1 } }
 ```
 
-`decisao`: `liberado` (sem excesso) ou `avisou` (excesso, mas o Modo da Política é `avisa`). A contagem é por severidade **depois** das Exceções (nesta fatia não há Exceção; a E2b as aplica sem mudar o contrato) e não inclui `info`.
+`decisao`: `liberado` (sem excesso) ou `avisou` (excesso, mas o Modo da Política é `avisa`). A contagem é por severidade **depois** das Exceções (as Exceções vigentes da E2b são descontadas pelo servidor, sem mudar o contrato) e não inclui `info`.
 
 ### Códigos de erro
 
@@ -91,7 +91,7 @@ Os 422 e 409 acima são os de `TipoErro.Failure` e `Conflict` do padrão da API.
 
 ## Regras de decisão
 
-1. Conta os Achados por severidade (`info` fora), descontando os cobertos por Exceção (vazio nesta fatia).
+1. Conta os Achados por severidade (`info` fora), descontando os cobertos por Exceção vigente (E2b: tipo de Achado e Aplicação iguais, Ambiente marcado e validade não vencida).
 2. Compara com os limites da Política de segurança da Aplicação naquele Ambiente (limite nulo = sem limite). Excesso com Modo `bloqueia` → bloqueado; com Modo `avisa` → `avisou`; sem excesso → `liberado`. Nesta fatia crítica e alta bloqueiam sempre (piso do cadastro).
 3. **Só no `gate`**, fail-closed: `veredito=erro` de `tipo=ferramenta` bloqueia (`gate.analise-com-erro`). `erro` de `tipo=agente` só é registrado; quem bloqueia é a Política.
 4. O `gate` vale também no **Atalho** (`fluxo` em `production`).

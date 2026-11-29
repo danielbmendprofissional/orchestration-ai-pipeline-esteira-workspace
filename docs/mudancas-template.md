@@ -85,7 +85,7 @@ Disparo é por **Artefato novo** (um `fluxo`), não por ambiente.
 
 ## 6. Falso positivo sai do repositório (feito no fallback)
 
-- Para projetos da Esteira, exceção vira **Exceção** na Esteira (aprovador e validade); o `security-gate` deixa de aplicar `.security-ignore` e a Esteira desconta os Achados cobertos na decisão do `esteira-gate` (contrato do item 1.1 definido na E2; as Exceções em si entram na E2b, até lá nada é coberto e o job envia todos os Achados).
+- Para projetos da Esteira, exceção vira **Exceção** na Esteira (aprovador e validade); o `security-gate` deixa de aplicar `.security-ignore` e a Esteira desconta os Achados cobertos na decisão do `esteira-gate` (contrato do item 1.1 definido na E2; as Exceções em si entraram na E2b: o servidor já desconta os Achados cobertos, e o job continua enviando todos os Achados, sem filtrar nada por conta própria).
 - `.security-ignore` continua valendo só no modo fallback.
 
 ### 6.1 A própria Esteira
