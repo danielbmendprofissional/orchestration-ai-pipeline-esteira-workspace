@@ -82,6 +82,7 @@ Disparo é por **Artefato novo** (um `fluxo`), não por ambiente.
 - `.NET`: exportar o OpenAPI do Artefato (para `oasdiff` contra o anterior).
 - Angular: exportar a lista de rotas do Artefato.
 - Agente de qa: screenshots das rotas alteradas, no `esteira-resultado`.
+- **Contrato do que enviar:** o campo opcional `notas` do corpo do `esteira-resultado` (`endpoints`, `rotas`, `screenshots`; só em `env` `qa`/`hml`; limites 200/200/20; `mudanca` ∈ `adicionado`/`alterado`/`removido`; `url` só `https`), descrito em [`contrato-gate-e-resultado.md`](contrato-gate-e-resultado.md), seção "Campo opcional `notas`". A Esteira aceita (E5) e já guarda; o job do `template-ci` ainda precisa montá-lo.
 
 ## 6. Falso positivo sai do repositório (feito no fallback)
 
