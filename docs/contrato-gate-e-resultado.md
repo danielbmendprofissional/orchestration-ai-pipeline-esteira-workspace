@@ -39,6 +39,26 @@ Processos aceitos nas duas: `process=fluxo` com `env=qa` ou `env=production` (At
 
 Corpo até **2 MB**; até **20 Análises** por chamada; até **2000 Achados** por Análise; cadeias acima dos tamanhos acima → `422 pipeline.corpo-invalido`, **sem gravar nada**. JSON ilegível ou vazio, campo obrigatório ausente, severidade desconhecida, `tipo`/`veredito`/`escopo` inválidos: o mesmo `422 pipeline.corpo-invalido`.
 
+## Campo opcional `notas` (só no `esteira-resultado`, fatia E5)
+
+Insumos do CI para as **Notas de entrega** (spec `specs/feature/entrega/08-notas-de-entrega.md`; o diff de endpoints, o diff de rotas e os links de screenshots do agente de qa). O job envia no `resultado` de `env` `qa` ou `hml`; o `gate` não o aceita.
+
+```json
+{ "...": "demais campos do corpo",
+  "notas": {
+    "endpoints": [ { "metodo": "GET", "caminho": "/api/v1/pedidos", "mudanca": "adicionado", "resumo": "Lista pedidos" } ],
+    "rotas": [ { "caminho": "/pedidos", "mudanca": "alterado" } ],
+    "screenshots": [ { "rota": "/pedidos", "url": "https://ci.exemplo/shots/pedidos.png" } ] } }
+```
+
+- **Formato:** `endpoints` `{ metodo, caminho, mudanca, resumo? }`; `rotas` `{ caminho, mudanca }`; `screenshots` `{ rota, url }`. `mudanca` ∈ `adicionado` | `alterado` | `removido` (minúsculas). `metodo`, `caminho` e `rota` não vazios, até 500 caracteres (`resumo` também). `url` só `https`, até 500 caracteres. Qualquer das três listas pode faltar (vale lista vazia).
+- **Limites:** até **200** `endpoints`, **200** `rotas` e **20** `screenshots`.
+- **Erro:** campo fora do formato ou dos limites, `mudanca` desconhecida, `url` que não é `https`, ou `notas` em `env` diferente de `qa`/`hml` → `422 pipeline.corpo-invalido`, o corpo **todo** é recusado e **nada** é gravado (nem as Análises). O `message` não repete o conteúdo.
+- **Efeito:** o `InsumoDasNotas` do Fluxo é **substituído** (um por Fluxo, não por Fatia; última gravação vence, também com dois resultados simultâneos, sem erro). A decisão e a Etapa são as de sempre: o campo não muda nenhuma. Sem o campo, nada muda: um insumo anterior permanece e, se nunca houve, a seção "Mudanças técnicas" das Notas não aparece (`mudancasTecnicas: null` na leitura).
+- **`Features:E5` desligada** (ou `Features:E4` desligada): o campo é aceito e **descartado**, sem erro e sem gravar (a Esteira se comporta como antes da E5).
+- **Texto de terceiro:** gravado e devolvido como texto puro (sem HTML interpretado), nunca escrito em log.
+- Publicado no documento OpenAPI `pipeline-v2` (`POST /api/pipeline/v2/resultado`, corpo com `notas`).
+
 ## Conversão de severidade (`consolidated.json` → corpo)
 
 O `consolidated.json` do scanner (`tools/security-scanner`, `Reporting/Finding.cs`) tem por achado `Tool`, `Severity`, `Title`, `RuleId`, `FilePath`, `Line`, `Description`. O `SECURITY_FAIL_ON` do `security/gate.yml` usa os mesmos nomes em inglês (`CRITICAL,HIGH`). O job agrupa por `Tool` e monta uma Análise por ferramenta:
