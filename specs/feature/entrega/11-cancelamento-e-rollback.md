@@ -1,4 +1,4 @@
-# 10 — Cancelamento (reverter ou absorver) e Rollback por SHA, sem migrations
+# 11 — Cancelamento (reverter ou absorver) e Rollback por SHA, sem migrations
 
 risco: alto   <!-- o bot dispara pipeline que redeploya produção; o `feature_flags` de produção é reescrito no rollback; migração de banco (tabelas e colunas novas); `contract` bloqueia ação em produção; papel (Publicador/MOR) em operação destrutiva -->
 base: workspace@12c9d48 · esteira-api@0491cb6 · esteira-frontend@a8563d4 · 2026-12-18
