@@ -18,3 +18,7 @@ As ADRs 0019 e 0025 mandam toda Fatia com mudança percebida pelo usuário nasce
 - O `review` não reprova mais flag ligado por padrão na Esteira, desde que esteja na configuração e não no código.
 - Reverter é trocar `true` por `false` no padrão (ou remover a chave); nenhum código muda.
 - Quando a E7 existir e a Esteira se entregar pela própria Esteira, reavaliar: o padrão ligado esconderia o efeito do controle de flag nela mesma.
+
+## Reavaliação na E7 (2026-12-15)
+
+Mantida. A própria Esteira fica fora do esquema de Entrega (ADR-0025, `ESTEIRA_FALLBACK=true`), então o controle de flag da E7 (`FlagDoAmbiente`, processos `liberacao` e `flag`) vale só para os Projetos que ela gerencia; os flags dela seguem por `appsettings`/variável de ambiente.
