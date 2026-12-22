@@ -20,7 +20,8 @@ Decisões desta fatia:
 - **Tudo calculado na leitura, sem tabela nova e sem migração.** Os números saem do que já está gravado: `Fluxo`, `EtapaFluxo` (`AtualizadaEm`, `DecididaEm`), `DecisaoDoGate` (`DecididaEm`), `OcupacaoAmbiente`, `FilaAmbiente` e a Entrega (`AbertaEm`, `Situacao`, `LiberacaoDecididaEm`).
 - **Escopo igual ao da lista:** só as Aplicações em que a pessoa tem papel (o MOR vê todas); o seletor de Aplicações da E1c vale também aqui.
 - **Janela de 8 semanas**, semanas de segunda a domingo (data em UTC), da mais antiga para a mais recente, a atual incluída (parcial). Semana sem dado vem com zero, nunca omitida.
-- **Só Fluxos que valem:** Fluxo `Superado` e Entrega `Cancelada` não contam em publicação, tempo nem gate.
+- **Só Fluxos que valem:** Fluxo `Superado`, Fluxo cancelado (E6) e Entrega `Cancelada` não contam em nenhum indicador: publicação, tempo, gate, "Bloqueada ou com falha" nem a grade de Ambientes (QA ocupado ou bloqueado por Fluxo cancelado não aparece).
+- **Gate = só `Liberado` e `Bloqueado`:** a decisão `Avisou` não é liberação nem bloqueio e não entra no gráfico.
 - **Tempo em cada Etapa = intervalo entre a conclusão da Etapa anterior e a conclusão da própria** (Abertura: da abertura da Entrega à sua conclusão; Liberação: da conclusão de `prd` à decisão da Liberação). A Esteira não grava o início de cada Etapa; este é o intervalo que o dado permite. A tela diz "até concluir".
 - **Gate = a decisão vigente** (a última gravada por Fluxo, Ambiente e momento): a que a Etapa mostra hoje. Decisão sobrescrita pela reexecução conta uma vez, pela última.
 - **Hotfix conta como as demais Entregas** (sem separar).
@@ -44,7 +45,7 @@ Controller novo `PainelDeEntregasController` (o da lista é de `Features:E1c`; e
   - `ambientes[{ projeto { id, nome }, aplicacao { id, nome }, qa, hml, prd }]`, cada Ambiente `{ estado, entregaId?, entregaNome?, versao? }`, `estado`: `livre`, `ocupado`, `bloqueado`, `em-fila`. `prd` sem ocupação traz a `versao` publicada mais recente do Projeto, se houver. QA não tem fila (o Artefato novo supera o anterior, ADR-0023); HML e PRD, um Fluxo por vez.
 - **Definições** (uma só vez, em `Application`, usadas pela API e citadas nos testes):
   - *Aberta*: `Situacao = Aberta`. *Aguardando você*: a contagem de `Decisões` da caixa da E3b (mesma montagem, sem duplicar a regra). *Bloqueada ou com falha*: Entrega aberta com alguma Etapa `Bloqueada` ou `Falhou` num Fluxo não superado; `motivo` = o código da falha da Etapa.
-  - *Publicação*: Fluxo não superado, de Entrega não cancelada, com a Etapa `prd` `Concluido`; a data é a conclusão dessa Etapa.
+  - *Publicação*: Fluxo não superado e não cancelado, de Entrega não cancelada, com a Etapa `prd` `Concluido`; a data é a conclusão dessa Etapa.
   - *Tempo até produção*: da abertura da Entrega à conclusão de `prd`, média dos Fluxos publicados nas 8 semanas, em horas.
   - *Gate*: `DecisaoDoGate` com `DecididaEm` na semana, agrupada por `Decisao` (liberado ou bloqueado).
 - **Número de consultas constante**, qualquer que seja o volume: agregações no banco, nunca laço por Entrega.
@@ -69,7 +70,7 @@ Flag `Features:X2` na API e no `features.json` do front, desligado. Nada mais.
 3. Se o pedido não tem sessão, a API deve recusar com 401.
 4. Enquanto `Features:X2` (ou `E1b`, ou `E1c`) está desligado, a rota deve responder 404 sem corpo, e o front não deve mostrar a alternância nem a visão.
 5. Quando o painel é pedido, a API deve devolver exatamente 8 semanas em `publicacoesPorSemana` e em `gatePorSemana`, da mais antiga para a atual, com zero nas sem dado.
-6. Quando há Fluxo com `prd` concluída na semana, a API deve contá-lo uma vez nas publicações dessa semana; Fluxo superado e Entrega cancelada não contam.
+6. Quando há Fluxo com `prd` concluída na semana, a API deve contá-lo uma vez nas publicações dessa semana; Fluxo superado, Fluxo cancelado e Entrega cancelada não contam.
 7. Quando há decisão do gate na semana, a API deve contá-la como liberado ou bloqueado; decisão sobrescrita pela reexecução conta só a vigente.
 8. Quando há Fluxos publicados nas 8 semanas, a API deve devolver o tempo médio até produção e a amostra; sem nenhum, `horas` nulo e `amostra` 0.
 9. Quando o painel é pedido, a API deve devolver o tempo médio até concluir cada Etapa (Abertura, QA, HML, PRD, Liberação) pelo intervalo desde a conclusão da anterior, ignorando Etapa pulada, e `horas` nulo sem amostra.
@@ -83,7 +84,7 @@ Flag `Features:X2` na API e no `features.json` do front, desligado. Nada mais.
 
 ## Testes
 Todos com a marca `X2`.
-- **Integração (PostgreSQL real):** 1, 2, 5, 6, 7, 8, 9, 10, 12 (semana de fronteira, segunda 00:00 UTC; Entrega de outra Aplicação; superado e cancelada); 13 (contagem de consultas).
+- **Integração (PostgreSQL real):** 1, 2, 5, 6, 7, 8, 9, 10, 12 (semana de fronteira, segunda 00:00 UTC; Entrega de outra Aplicação; superado, Fluxo cancelado e Entrega cancelada); 13 (contagem de consultas).
 - **Unitário:** definições de Aberta, Publicação, Bloqueada e intervalo por Etapa (Etapa pulada, reexecutada, hotfix).
 - **API:** 3, 4, o contrato e o 11 (com `E3b` ligado e desligado).
 - **Front:** 4 e 14 a 16 (alternância, URL, estados, tabela alternativa dos gráficos).
