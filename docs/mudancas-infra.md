@@ -8,6 +8,7 @@ Pedidos da Esteira para o agent `ai-ops/agents/infra/local-environment-config`. 
 - [ ] **2. Token do bot do GitLab:** chaves `GitLab:Url` e `GitLab:Bots:<grupo>:Token`, `read_api` até a P1 e `api` a partir da P2b.
 - [ ] **3. Guarda dos backups pré-publicação:** local fora do cluster de produção, role de backup e restore testado uma vez.
 - [x] **4. Realm `esteira`:** role `mor`, usuários `dev` e `dev-sem-papel` (fatia B3, B3.1; aplicado, e o smoke manual da B3 foi feito pelo humano, conforme o painel da issue #12).
+- [ ] **5. Chaves da orquestração (fatia E4, só da API, com padrão no código):** `Orquestracao:ReaproveitarArtefatoNoQa` (padrão `false`; só ligar depois do `template-ci#2`), `Orquestracao:PrazoDaReexecucaoMinutos` (padrão 15) e `Orquestracao:IntervaloDaReconciliacaoSegundos` (padrão 300). Definir nos ambientes publicados só se o padrão não servir; conferir antes de ligar `Features:E4`.
 
 ## 1. E-mail (SMTP)
 

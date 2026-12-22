@@ -38,7 +38,7 @@ Fica de **fora** (e em qual fatia entra):
 - **Tela** do Em fila, Superado, ocupação visível, Substituir, Reexecutar e Deploy por Destino: fatia **E4c** (api já devolve os dados; **a propor no mapa**).
 - Versão `X.Y.Z`, tag e job `rotulo`: **E4b**. Cancelamento, rollback, Projeto "em rollback": **E6**. Liberação e job `flag`: **E7**. Notas: **E5**.
 - Painel de indicadores (X2) e disponibilidade (O1). Aprovação de hml/prd pelo e-mail: E3b.
-- Projetos da própria Esteira (`ESTEIRA_FALLBACK=true`) seguem fora do esquema (ADR-0025): nenhum disparo.
+- Projetos da própria Esteira (rodam com `ESTEIRA_FALLBACK=true`; a Esteira os reconhece pelo nome do repositório, `esteira-api`/`esteira-frontend`) seguem fora do esquema (ADR-0025): nenhum disparo.
 
 ## Dados
 Migration (schema `esteira`), expand-only:
@@ -75,7 +75,7 @@ Migration (schema `esteira`), expand-only:
 
 **Permissões.** `OperacaoAplicacao.Substituir` (Publicador) e `Reexecutar` (Aprovador técnico em qa/hml, Publicador em prd); MOR em todas. Autorização parte da Aplicação da Entrega do registro: Entrega inexistente e pessoa sem papel respondem o mesmo `404`; papel sem a ação, `403`.
 
-**Auditoria (X1)** na mesma transação, categoria `Orquestracao`: disparo, promoção, entrada e saída da fila, Superado, Substituir, Reexecutar, com o Fluxo e o Ambiente. Depois do commit, evento `EntregaAtualizada` (T1) por Etapa/Fluxo mudado; falha do tempo real nunca desfaz a decisão.
+**Auditoria (X1)** na mesma transação, categoria `Entrega`: disparo, promoção, entrada e saída da fila, Superado, Substituir, Reexecutar, com o Fluxo e o Ambiente. Depois do commit, evento `EntregaAtualizada` (T1) por Etapa/Fluxo mudado; falha do tempo real nunca desfaz a decisão.
 
 **Consumer das Ações novas.** Mesmo padrão da P2: `pedida → executando → confirmada | falhou`, retry, **idempotente por chave**. `disparar-fluxo` e `promover` são idempotentes por `ChaveIdempotencia` (reentrega não cria segunda pipeline: se a Ação já tem `PipelineId`, confirma sem disparar de novo). Falha de disparo vira Etapa `falhou` com `CodigoFalha = acao-bot.falhou` e a ocupação **mantida**; a Ação falhada se repete por Reexecutar. Trigger token do projeto: o do bot do grupo (A1/P2); projeto sem trigger token → `acao-bot.sem-trigger-token`.
 
@@ -109,7 +109,7 @@ N/A. Pré-requisito: item 3 do template-ci (ver "Pré-requisito de execução").
 19. Se duas requisições simultâneas competem pelo mesmo Ambiente (dois Fluxos reservando `hml` ou produção; duas liberações promovendo o primeiro da fila; Substituir × liberação; dois Fluxos novos chegando ao `qa`; Superado × aprovar/confirmar/Atalho/Reexecutar da mesma Etapa; `esteira-abrir` × webhook), a Esteira deve aceitar uma e recusar ou enfileirar a outra (`409`, `ambiente.ocupado` ou fila), nunca `500` e nunca duas reservas.
 20. Enquanto `Features:E4` está desligado, a Esteira deve se comportar como na E3: nenhuma Ação de Fluxo é gravada, nada entra em fila nem é Superado, e as rotas novas respondem `404`.
 21. Quando a Entrega é lida, a Esteira deve devolver por Fluxo `estado` (`em-fila`, `superado`), `posicaoNaFila`, `ocupadoPor`, `superadoPor`, `permissoes.podeSubstituir` e `podeReexecutar` e, por Etapa, os Deploys por Destino, calculados pelas mesmas regras das rotas.
-22. Se um Projeto da própria Esteira (`ESTEIRA_FALLBACK=true`) está na Entrega, a Esteira não deve gravar nenhuma Ação de Fluxo para ele.
+22. Se um Projeto da própria Esteira (rodam com `ESTEIRA_FALLBACK=true`; a Esteira os reconhece pelo nome do repositório, `esteira-api`/`esteira-frontend`) está na Entrega, a Esteira não deve gravar nenhuma Ação de Fluxo para ele.
 23. Enquanto um Projeto tem Fluxo com Etapa `falhou` ou `bloqueada` no `hml` ou na produção, a Esteira deve recusar a abertura de Entrega nova que o toque com `409 entrega.projeto-com-fluxo-parado`, informando o Fluxo parado e quem pode destravá-lo, sem gravar nada; a abertura de hotfix deve continuar permitida.
 24. Quando Substituir é chamado, a Esteira deve exigir `motivo` (não vazio) e gravá-lo na auditoria com o nome de quem substituiu; sem `motivo`, `400`.
 25. Quando o Atalho é usado enquanto a pipeline do `qa` do Fluxo ainda roda, a Esteira deve cancelá-la; o SHA publicado deve ser o gravado na abertura, nunca recalculado.
