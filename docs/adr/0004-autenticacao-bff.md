@@ -20,3 +20,7 @@ Status: Aceito · 2026-10-21 · Substitui JWT Bearer validado direto pela API ·
 - Infra (agent `local-environment-config`): realm `esteira`, ACL Redis `esteira:*`, client `esteira-api`.
 - `esteira-api`: hoje usa `MemoryCacheService` e `AddJwtBearer` — ganha Redis e o fluxo acima. É a primeira spec de backend que bloqueia o frontend autenticado (Fatia 0.5).
 - Detalhe de referência: `valuto/specs/feature/identity/02.5-login.md` (mesmo desenho, nomes trocados).
+
+## Atualização (X5, 2026-12-26)
+
+Com `Autenticacao:RequerHttps`, os cookies levam prefixo: `__Host-esteira_session` e `__Secure-esteira_login` (o de login tem `Path=/api/v1/auth`, que o `__Host-` não permite). Diverge do nome `<projeto>_session` de `docs/agents/padrao-api.md`, "Sessão (BFF / token handler)".
