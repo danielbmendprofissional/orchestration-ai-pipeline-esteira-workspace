@@ -59,6 +59,22 @@ Insumos do CI para as **Notas de entrega** (spec `specs/feature/entrega/08-notas
 - **Texto de terceiro:** gravado e devolvido como texto puro (sem HTML interpretado), nunca escrito em log.
 - Publicado no documento OpenAPI `pipeline-v2` (`POST /api/pipeline/v2/resultado`, corpo com `notas`).
 
+## Campo opcional `backup` (só no `esteira-resultado`, fatia X4)
+
+O `pg_dump` que o template faz antes da migration de produção (spec `specs/feature/entrega/19-backups-pre-publicacao.md`; template-ci#6, ai-infra#3). O job envia no `resultado` de `env` `production` (`process` `promocao` ou `fluxo`, no Atalho); o `gate` não o lê. A Esteira só registra o que foi feito: não faz, guarda, apaga, baixa nem restaura o arquivo (o restore é manual, pelo MOR).
+
+```json
+{ "...": "demais campos do corpo",
+  "backup": { "nome": "valuto-20261226-183000.dump", "local": "/backups/valuto/valuto-20261226-183000.dump" } }
+```
+
+- **Formato:** `nome` obrigatório, 1–200 caracteres em `[A-Za-z0-9._-]`; `local` obrigatório, 1–500 caracteres de texto puro (não só espaços, sem caractere de controle, inclusive quebra de linha). Projeto e versão vêm do Fluxo, nunca do corpo.
+- **Erro:** `backup` fora do formato, ou em `env` diferente de `production` → `422 pipeline.corpo-invalido`, o corpo **todo** é recusado e **nada** é gravado (nem as Análises). O `message` não repete o conteúdo.
+- **Efeito:** um backup por Fluxo, com a data do recebimento; outro `backup` do mesmo Fluxo **substitui** o anterior (última gravação vence, também com dois resultados simultâneos, sem erro). A decisão e a Etapa são as de sempre. Sem o campo, nada muda: um backup anterior permanece.
+- **`Features:X4` desligada:** o campo é aceito e **descartado**, sem validar e sem gravar. Valor que não é um objeto (texto, número, lista) continua sendo corpo ilegível: `422 pipeline.corpo-invalido`.
+- **Texto de terceiro:** `nome` e `local` nunca são escritos em log. A leitura não devolve `local`.
+- Publicado no documento OpenAPI `pipeline-v2` (`POST /api/pipeline/v2/resultado`, corpo com `backup`).
+
 ## Conversão de severidade (`consolidated.json` → corpo)
 
 O `consolidated.json` do scanner (`tools/security-scanner`, `Reporting/Finding.cs`) tem por achado `Tool`, `Severity`, `Title`, `RuleId`, `FilePath`, `Line`, `Description`. O `SECURITY_FAIL_ON` do `security/gate.yml` usa os mesmos nomes em inglês (`CRITICAL,HIGH`). O job agrupa por `Tool` e monta uma Análise por ferramenta:
