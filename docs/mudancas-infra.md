@@ -9,6 +9,8 @@ Pedidos da Esteira para o agent `ai-ops/agents/infra/local-environment-config`. 
 - [ ] **3. Guarda dos backups pré-publicação:** local fora do cluster de produção, role de backup e restore testado uma vez.
 - [x] **4. Realm `esteira`:** role `mor`, usuários `dev` e `dev-sem-papel` (fatia B3, B3.1; aplicado, e o smoke manual da B3 foi feito pelo humano, conforme o painel da issue #12).
 - [ ] **5. Chaves da orquestração (fatia E4, só da API, com padrão no código):** `Orquestracao:ReaproveitarArtefatoNoQa` (padrão `false`; só ligar depois do `template-ci#2`), `Orquestracao:PrazoDaReexecucaoMinutos` (padrão 15) e `Orquestracao:IntervaloDaReconciliacaoSegundos` (padrão 300). Definir nos ambientes publicados só se o padrão não servir; conferir antes de ligar `Features:E4`.
+- [ ] **6. TLS no Redis e no Keycloak dos ambientes publicados** (fatia X5): `ssl=true` e `https`; ai-infra#1.
+- [ ] **7. Chaves de borda da API (fatia X5, todas com padrão no código):** `Seguranca:LimiteDeAuthPorMinuto` (30), `Seguranca:CacheDoHealthSegundos` (10) e `Seguranca:RedesPermitidas` (lista CIDR; padrão loopback e redes privadas). Sondas e Prometheus precisam vir de uma dessas redes.
 
 ## 1. E-mail (SMTP)
 
