@@ -11,6 +11,7 @@ Pedidos da Esteira para o agent `ai-ops/agents/infra/local-environment-config`. 
 - [ ] **5. Chaves da orquestração (fatia E4, só da API, com padrão no código):** `Orquestracao:ReaproveitarArtefatoNoQa` (padrão `false`; só ligar depois do `template-ci#2`), `Orquestracao:PrazoDaReexecucaoMinutos` (padrão 15) e `Orquestracao:IntervaloDaReconciliacaoSegundos` (padrão 300). Definir nos ambientes publicados só se o padrão não servir; conferir antes de ligar `Features:E4`.
 - [ ] **6. TLS no Redis e no Keycloak dos ambientes publicados** (fatia X5): `ssl=true` e `https`; ai-infra#1.
 - [ ] **7. Chaves de borda da API (fatia X5, todas com padrão no código):** `Seguranca:LimiteDeAuthPorMinuto` (30), `Seguranca:CacheDoHealthSegundos` (10) e `Seguranca:RedesPermitidas` (lista CIDR; padrão loopback e redes privadas). Sondas e Prometheus precisam vir de uma dessas redes. O Ingress precisa preservar o IP do cliente, e só ele pode alcançar o Service da API (NetworkPolicy), senão o `X-Forwarded-For` é forjável.
+- [ ] **8. Coleta de métricas (fatia O1, só da API, padrão no código):** `Observabilidade:IntervaloDaColetaSegundos` (30; teto de um dia). Campo `metrics` do projeto em `projects.json` para o Prometheus ler; alertas em ai-infra#2.
 
 ## 1. E-mail (SMTP)
 
