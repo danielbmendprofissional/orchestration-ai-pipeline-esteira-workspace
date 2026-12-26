@@ -1,5 +1,58 @@
 # Pendências do orchestration-ai (mudança de modelo: trunk-based + Kubernetes local)
 
+## 0. Onde retomar (2026-12-26) — leia isto primeiro
+
+**Estado.** Todas as fatias do mapa estão `feito` e mergeadas (API !39 a !42, front !35, workspace !35 e !36). O banco de dev recebeu as 27 migrations. A API subiu local com `/health/ready` 200 (Postgres, Redis, RabbitMQ, Keycloak) e métricas publicadas.
+
+**Para mergear:** esteira-api !43, esteira-frontend !36 (flags ligadas e pendências marcadas) e a MR deste arquivo no workspace.
+
+**Só na máquina do humano:**
+- Reiniciar a API (porta 5105) e o front (4200): os processos que estavam no ar são de antes destas mudanças.
+- Fazer o login pela tela e percorrer o fluxo. **Ainda não foi testado**: o redirecionamento do login aponta para a porta 4200, que estava ocupada.
+- Apagar a branch local `feature/x2-spec` (idêntica à `main` no arquivo que toca; o hook bloqueia o agente).
+
+### Ordem recomendada
+1. `template-ci`: jobs de gate e resultado, depois configuração por Destino.
+2. `ai-infra`: token do bot, SMTP e TLS.
+3. GitLab: conferir bot, proteção da `main`, merge sem squash e webhooks.
+4. Primeiro teste ponta a ponta com uma aplicação piloto.
+
+### Issues abertas, por repositório (executar com `/issue-ai <n>` dentro dele)
+| Repositório | Issue | Assunto | Bloqueia o uso |
+|---|---|---|---|
+| template-ci | #7 | jobs `esteira-gate` e `esteira-resultado` | sim |
+| template-ci | #1 | configuração por Destino e child pipeline | sim |
+| template-ci | #3 | smoke de produção não derrubar a Liberação | sim |
+| template-ci | #2 | `promocao` aceitar `qa` (depois, ligar `Orquestracao:ReaproveitarArtefatoNoQa`) | não |
+| template-ci | #4 | recusar MR sem issue | não |
+| template-ci | #5 | falhar com pacote vulnerável | não |
+| template-ci | #6 | backup antes da migration (sem isso o bloco da X4 fica vazio) | não |
+| template-ci | #8 | agentes no CI e insumos das Notas | não |
+| template-ci | #9 | imagem `agent-runner` | não |
+| template-ci | #10 | documentar `teto_custo_usd` | não |
+| ai-infra | #5 | token do bot do GitLab | sim |
+| ai-infra | #4 | e-mail (SMTP) | não |
+| ai-infra | #1 | TLS no Redis e no Keycloak | não |
+| ai-infra | #2 | alertas por e-mail | não |
+| ai-infra | #3 | guarda dos backups | não |
+| ai-infra | #6 | chaves dos ambientes, `metrics`, `gitlabBase` | não |
+| ai-base | #1 | comando `/hotfix` | não |
+
+### Sem issue, registrado só aqui ou nos arquivos de pendência
+- [ ] **Tag `v3.0.0` do `template-ci`:** não existe, nem local nem no remoto (só `v1.0.0`; o commit `9393a8b` está na `main`). A seção 13 abaixo diz o contrário e está desatualizada. A `esteira-api` usa `v1.0.0`.
+- [ ] **`esteira-frontend` sem `.gitlab-ci.yml`:** sem ele o front não publica.
+- [ ] **Imagens por digest, NetworkPolicy no cluster, configuração do GitLab e teste ponta a ponta:** ver a seção 13.
+- [ ] **Auditoria visual e E2E das telas novas** (X4); bundle inicial do front em 554 kB para um limite de 500 kB.
+- **Código da API:** `esteira-api/docs/PENDENCIAS.md` (intermitentes sem reprodução, `id_token` de branch não protegida, ensaio de publicação da própria Esteira, consulta periódica do `abrir-review`, melhorias técnicas), `pendencias-e4-review.md` e `pendencias-x2.md`. **Atenção:** o script ignora o `PENDENCIAS.md` da API (marcador no topo, da época em que os itens eram fatias); os 10 itens abertos dele não entram na contagem.
+- **Código do front:** `esteira-frontend/docs/PENDENCIAS.md`.
+- **Infra e template:** `docs/mudancas-infra.md` e `docs/mudancas-template.md`.
+- **Orquestração:** `ai-base/PENDENCIAS.md` e `ai-ops/PENDENCIAS.md` (Kubernetes, runbook de nascimento de projeto, backup do `.env` e do OmniRoute, atualizações, limpeza de cluster e volumes).
+- **A decidir:** se o audit trail da X1 substitui a aplicação externa que seria integrada; se o cartão "Aguardando você" deve respeitar o filtro de Aplicação.
+
+Lista completa e contagem: `node .claude/scripts/pendencias.mjs --lista`.
+
+---
+
 Gerado em 2026-11-12 na sessão `grill-with-docs` que decidiu mudar o modelo da Esteira. **Reescrito em 2026-11-15** para refletir tudo o que foi decidido depois (ADRs 0018 a 0024). **Este arquivo é a entrada para a sessão do orchestration-ai.** Ele lista tudo o que, nos repositórios compartilhados (`ai-base`, `ai-infra`, `ai-ops`, `template-ci`) e na configuração do GitLab, pressupõe o modelo antigo e precisa mudar.
 
 Por regra do `CLAUDE.md` ("Melhoria em repositório compartilhado"), **nada foi editado nesses repositórios** a partir do projeto. Cada bloco abaixo vira issue no repositório certo, executada com `/issue-ai <n>` aberto dentro dele, com o sim do humano.
