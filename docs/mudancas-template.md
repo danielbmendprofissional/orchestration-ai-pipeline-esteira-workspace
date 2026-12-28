@@ -6,7 +6,7 @@ Levantadas no discovery da Esteira (ADR-0008) e **reescritas em 2026-11-16** par
 
 **Pendências abertas** (uma por linha, para o `/situacao` e o `/proximo` contarem):
 
-- [ ] **1.1** Implementar no template-ci os jobs `esteira-gate` e `esteira-resultado` e a conversão do `consolidated.json`, conforme `docs/contrato-gate-e-resultado.md` (formato definido na E2; servidor pronto, issue no template-ci a abrir).
+- [x] **1.1** `esteira-gate` e `esteira-resultado` no template-ci, com a conversão do `consolidated.json`, conforme `docs/contrato-gate-e-resultado.md`. Feito em 2026-12-28 (`common/esteira.yml`): nas aplicações gerenciadas quem decide é a Esteira. Falta provar numa pipeline real.
 - [ ] **3.** `esteira-abrir` devolver a configuração do projeto por Ambiente e Destino, e deploy por Destino em child pipeline dinâmico.
 - [ ] **4.2** Backup pré-publicação (`pg_dump` antes das migrations de produção, guardando os 3 últimos).
 - [ ] **5 e 5.1** Agentes de code-review, security e qa no CI, e os insumos das Notas de entrega (OpenAPI, rotas, screenshots).
@@ -16,7 +16,7 @@ Levantadas no discovery da Esteira (ADR-0008) e **reescritas em 2026-11-16** par
 
 | Item | Situação |
 |---|---|
-| 1. Chamadas à Esteira | **Parcial.** `esteira-abrir` feito (v3, `/api/pipeline/v2/abrir`). `esteira-gate` e `esteira-resultado` seguem a definir (item 1.1) |
+| 1. Chamadas à Esteira | **Feito.** `esteira-abrir` (v3, `/api/pipeline/v2/abrir`), `esteira-gate` e `esteira-resultado` (item 1.1) |
 | 2. `id_tokens` | **Feito** no `controlar-pipeline` (`aud: esteira`) |
 | 3. Configuração vem da Esteira | **Pendente** (item 3) |
 | 4, 4.0, 4.1, 7 (candidatas `rcN`, dev/qa, sync, promoção por MR de estágio) | **Superados**: não há branches de ambiente nem tags `rcN` (ADR-0018/0019). Ver "O que substituiu" |
@@ -46,7 +46,7 @@ Levantadas no discovery da Esteira (ADR-0008) e **reescritas em 2026-11-16** par
 - Falha de rede = job vermelho em **todos** os ambientes, sem bypass. Exceção explícita: `ESTEIRA_FALLBACK=true` (repositórios da própria Esteira).
 - Até `esteira-gate` existir, o `security-gate` local decide (`SECURITY_FAIL_ON`) e o relatório é só artifact; isso fecha a pendência 1 do README ("report-api") quando o envio das Análises for implementado.
 
-### 1.1 Formato definido (E2); falta o lado do template
+### 1.1 Gate e resultado (E2)
 
 Contrato completo em `docs/contrato-gate-e-resultado.md` (corpo, respostas, códigos, limites, conversão de severidade).
 
