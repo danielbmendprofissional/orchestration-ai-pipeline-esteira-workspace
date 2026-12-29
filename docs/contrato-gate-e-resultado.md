@@ -139,7 +139,7 @@ Os 422 e 409 acima são os de `TipoErro.Failure` e `Conflict` do padrão da API.
 
 ## Erro novo do `esteira-abrir`
 
-`409 pipeline.etapa-anterior-bloqueada`: `process=promocao` (`env` `hml` ou `production`) recusado quando alguma Etapa **anterior do mesmo Fluxo** está `bloqueada` (pelo `gate` ou pelo `resultado`). O Atalho (`fluxo` em `production`) não é barrado por isso (qa e hml ficam `puladas`); é barrado pelo gate de produção. Para sair do bloqueio: corrigir e reexecutar o `fluxo` em `qa` (o `esteira-abrir` devolve a Etapa a `executando` e gate/resultado são reavaliados com as Análises novas). O job só precisa tratar como qualquer 4xx do `esteira-abrir`: reprova a pipeline com a mensagem.
+`409 pipeline.etapa-anterior-bloqueada`: `process=promocao` (`env` `hml` ou `production`) recusado quando alguma Etapa **anterior do mesmo Fluxo** está `bloqueada` (pelo `gate` ou pelo `resultado`). O Atalho (`fluxo` em `production`) não é barrado por isso (qa e hml ficam `puladas`); é barrado pelo gate de produção. Para sair do bloqueio: corrigir ou aceitar a Exceção e usar **Reexecutar** na Etapa (vale para `falhou` e para bloqueada por `gate.*`; bloqueada por `resultado.bloqueado` é liberada pela própria Exceção). A pipeline nova roda (o `esteira-abrir` devolve a Etapa a `executando` e gate/resultado são reavaliados com as Análises novas). O job só precisa tratar como qualquer 4xx do `esteira-abrir`: reprova a pipeline com a mensagem.
 
 ## Leitura (front, sessão, `Features:E2`)
 
