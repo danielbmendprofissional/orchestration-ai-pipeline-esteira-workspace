@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Reviews (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+.resumo-t{color:var(--mu);font-size:13.5px;margin-bottom:16px}
+.filtrobar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.obs{color:var(--mu);font-size:12.5px}
+.sel{padding:7px 11px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--tx2);font:inherit;max-width:100%}
+.rvs{table-layout:fixed}
+.rvs th,.rvs td{padding:14px 16px;white-space:normal;vertical-align:middle;overflow-wrap:anywhere}
+.rvs th{padding-block:10px}
+.rvs tbody tr:last-child td{border-bottom:0}
+.rvs tr.foco td{background:var(--blue-bg)}
+.rvs tr.foco td:first-child{box-shadow:inset 3px 0 0 var(--blue2)}
+.rvs .tt{display:block;font-weight:600;font-size:14px}
+.rvs .app{display:block;color:var(--mu);font-size:12.5px;margin-top:2px}
+.rvs a,.rvs .linkr{color:var(--blue-tx);font-size:13px}
+.linkr{background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.linkr:hover,.rvs a:hover{text-decoration:underline}
+.mr{display:grid;grid-template-columns:44px 36px max-content;align-items:center;gap:10px;min-height:34px}
+.pv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+.pv .pill{min-width:112px;justify-content:center}
+.ac{display:flex;gap:8px;justify-content:flex-end}
+.ac .btn{width:96px;height:32px;justify-content:center;padding:0}
+.pagl{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:12px;color:var(--mu);font-size:13px}
+@media (max-width:1180px){
+  .rvs,.rvs tbody,.rvs tr,.rvs td{display:block;width:100%}
+  .rvs thead,.rvs colgroup{display:none}
+  .rvs tr{padding:14px 16px;border-bottom:1px solid var(--ln)}
+  .rvs tr:last-child{border-bottom:0}
+  .rvs td{padding:4px 0;border:0}
+  .rvs tr.foco{background:var(--blue-bg);box-shadow:inset 3px 0 0 var(--blue2)}
+  .rvs tr.foco td{background:none;box-shadow:none!important}
+  .ac{justify-content:flex-start;margin-top:8px}
+}
+</style></head>
+<body data-pagina="reviews">
+<nav data-menu></nav>
+<main>
+  <div class="crumb">Painel de Fatias / Reviews</div>
+  <h1>Reviews</h1>
+  <p class="resumo-t" data-resumo></p>
+  <div class="filtrobar"><select class="sel" aria-label="Aplicação" data-app><option value="">Todas as aplicações</option><option>Apresentação</option><option>Valuto</option></select></div>
+  <div class="box" data-lista></div>
+  <div class="pagl"><span data-pag-info></span></div>
+  <p class="obs" style="margin-top:6px">Fatias com MR aberta. O preview sobe quando alguém pede o review e some quando a MR é fechada ou aprovada.</p>
+</main>
+<script src="comum.js"></script>
+<script>
+const REVIEWS = [
+  {cod:'B6',titulo:'Aviso da apresentação',app:'Apresentação',mrs:[['Front','!7','ok','CI verde']],preview:'pronto'},
+  {cod:'B5',titulo:'Mensagem da API',app:'Apresentação',mrs:[['API','!4','ok','CI verde'],['Front','!8','run','CI rodando']],preview:'preparando'},
+  {cod:'V12',titulo:'Extrato por período',app:'Valuto',mrs:[['API','!31','ok','CI verde']],preview:'falhou'},
+  {cod:'V14',titulo:'Comprovante em PDF',app:'Valuto',mrs:[['Front','!33','ok','CI verde']],preview:'nao-pedido'}
+];
+const PREVIEW = {
+  pronto:       ['ok','Preview pronto','<a href="#">Abrir review</a>'],
+  preparando:   ['run','Preparando','<a href="#">Ver pipeline</a>'],
+  falhou:       ['bad','Preview falhou','<span><a href="#">Ver pipeline</a> · <button class="linkr" type="button">Tentar de novo</button></span>'],
+  'nao-pedido': ['','Não pedido','<button class="linkr" type="button">Pedir preview</button>']
+};
+const foco = new URLSearchParams(location.search).get('fatia') || 'B6';
+function desenhar(){
+  const app = document.querySelector('[data-app]').value;
+  const itens = REVIEWS.filter(r => !app || r.app === app);
+  document.querySelector('[data-resumo]').textContent = `${itens.length} em revisão · ${itens.filter(r => r.preview === 'pronto').length} com preview pronto`;
+  document.querySelector('[data-pag-info]').textContent = itens.length ? `1–${itens.length} de ${itens.length}` : '';
+  document.querySelector('[data-lista]').innerHTML = itens.length ? `<table class="rvs"><colgroup><col style="width:25%"><col style="width:232px"><col><col style="width:232px"></colgroup>
+    <thead><tr><th>Fatia</th><th>Merge requests e CI</th><th>Preview</th><th aria-label="Ações"></th></tr></thead><tbody>${itens.map(r => {
+    const [cls, rotulo, acao] = PREVIEW[r.preview];
+    const verde = r.mrs.every(m => m[2] === 'ok');
+    return `<tr class="${r.cod === foco ? 'foco' : ''}">
+      <td><span class="tt">${r.cod} · ${r.titulo}</span><span class="app">${r.app}</span></td>
+      <td>${r.mrs.map(m => `<div class="mr"><span>${m[0]}</span><a href="#">${m[1]}</a><span class="pill ${m[2]}">${m[3]}</span></div>`).join('')}</td>
+      <td><div class="pv"><span class="pill ${cls}">${rotulo}</span>${acao}</div></td>
+      <td><div class="ac"><button class="btn d" type="button">Reprovar</button><button class="btn p" type="button" ${verde ? '' : 'disabled title="Espera o CI ficar verde"'}>Aprovar</button></div></td>
+    </tr>`;
+  }).join('')}</tbody></table>` : '<p class="obs" style="padding:24px">Nenhuma Fatia em revisão.</p>';
+}
+document.querySelector('[data-app]').addEventListener('change', desenhar);
+desenhar();
+</script>
+</body></html>

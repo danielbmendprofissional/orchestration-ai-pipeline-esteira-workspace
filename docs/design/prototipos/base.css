@@ -242,3 +242,7 @@ main{width:100%;max-width:1680px;justify-self:center}
 }
 
 nav a{text-decoration:none;color:inherit}
+
+/* submenu do menu lateral */
+.ni.filho{margin-left:20px;font-size:13px}
+@media (max-width:1100px){.ni.filho{margin-left:0}}
