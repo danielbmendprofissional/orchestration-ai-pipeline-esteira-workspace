@@ -11,8 +11,8 @@ existiam comparando fotos, sem partir do protótipo.
 
 - **Entrega:** número `E-12`, stack e versão atual de produção, título das Fatias e links de issue, MR e commit, "Vão
   junto" e MRs sem Fatia, "coberta por Exceção" nos contadores, DAST e réplicas, bloco Versão/Ordem/Backup do PRD.
-- **Rollback:** os passos saem só do estado. Faltam datas do pedido e do fim, tentativa, link da pipeline, versão alvo,
-  deploy por Destino e código da falha.
+- **Rollback:** os passos saem só do estado. Faltam datas do pedido e do fim, tentativa, versão alvo,
+  deploy por Destino e código da falha. O link da pipeline o rollback já tem.
 - **Painel:** número de Fatias por Aplicação no seletor, "Entrega superada", flags por ambiente, link da Entrega e o
   grupo de Fatias na Liberação.
 - **Entregas e Abrir Entrega:** `E-12`/`H-3`, selo "Você", grupo do GitLab e MRs sem Fatia.
@@ -21,6 +21,11 @@ existiam comparando fotos, sem partir do protótipo.
 - **Auditoria:** antes e depois na linha, código `AUD-`, Exportar CSV.
 - **Aguardando você:** estado por evidência (aparecem sem cor) e de quem veio o pedido.
 - **Sino de avisos** no topo: não existe no app.
+- **Gaveta de Atalho:** o quadro "Achados bloqueantes" com a contagem.
+- **Aba Análises:** o nome é o da ferramenta que a pipeline manda (`opengrep`, `zap`), sem o rótulo e o ícone por tipo
+  do protótipo.
+- **Excluir as Fatias não liberadas** (Reverter ou Absorver): a API não tem essa operação. O botão **Excluir** da
+  Liberação fica desativado e a gaveta não existe.
 
 ## Difere por decisão
 
@@ -30,6 +35,6 @@ existiam comparando fotos, sem partir do protótipo.
 - Entrega: Deploys por Destino é uma seção, não uma aba; etapa pulada não fica apagada, por causa do contraste.
 - Até 760 px o mapa de etapas vira lista vertical.
 
-## Ainda não refeito no visual do protótipo
+## Sem protótipo
 
-Gavetas da Entrega (Atalho, Excluir, Substituir), conteúdo da aba Análises, Notas de entrega e Backups.
+A gaveta **Substituir** não está desenhada em protótipo nenhum: usa o mesmo formato das outras gavetas.
