@@ -115,6 +115,7 @@ const CEN={
   faixa:['bad','lock','O gate de segurança bloqueou o QA de valuto-api','1 vulnerabilidade crítica sem Exceção (CVE-2026-40112, Npgsql). Saídas: corrigir e abrir nova Entrega, pedir uma Exceção, ou o Publicador usar o Atalho.']},
  falha:{nome:'Falha no deploy',est:['Com falha','bad','fail'],aqui:'ahml',c:{aber:'ok',aqa:'ok',ahml:'falha',aprd:'none',fqa:'ok',fhml:'none',fprd:'none',lib:'none'},
   faixa:['bad','fail','O deploy falhou no HML de valuto-api','Rollout não ficou pronto em 5 min em k3d-hml / no-2 (readiness probe falhando em /healthz). O cluster voltou à versão anterior sozinho.']},
+ semhml:{nome:'Projeto sem HML (a etapa não aparece)',semHml:true,est:['Aguardando aprovação · vez do Técnico','run','wait'],aqui:'aqa',c:{aber:'ok',aqa:'aguard',ahml:'none',aprd:'none',fqa:'run',fhml:'none',fprd:'none',lib:'none'},vez:{aqa:'Aprovador técnico'}},
  prd:{nome:'Aguardando o Publicador',est:['Aguardando aprovação · vez do Publicador','run','wait'],aqui:'aprd',c:{aber:'ok',aqa:'ok',ahml:'ok',aprd:'aguard',fqa:'ok',fhml:'ok',fprd:'aguard',lib:'none'},vez:{aprd:'Publicador',fprd:'Publicador'}},
  lib:{nome:'Publicada, aguardando Liberação',est:['Publicada, aguardando Liberação','run','wait'],aqui:'lib',c:{aber:'ok',aqa:'ok',ahml:'ok',aprd:'ok',fqa:'ok',fhml:'ok',fprd:'ok',lib:'aguard'},vez:{lib:'Aprovador de negócio'}},
  hotfix:{nome:'Hotfix com Atalho',est:['Aguardando aprovação · vez do Publicador','run','wait'],aqui:'aprd',um:true,c:{aber:'ok',aqa:'pulada',ahml:'pulada',aprd:'aguard',lib:'na'},vez:{aprd:'Publicador'},
@@ -137,13 +138,15 @@ function mapa(){
   const feitos=pre=>['aber','qa','hml','prd'].filter((x,i)=>{const k=i?pre+x:'aber';return k==='aber'?c.aber==='ok':c[k]==='ok'||c[k]==='pulada'}).length;
   const pa=Math.round(feitos('a')/4*100),pf=Math.round(feitos('f')/4*100);
   $('[data-mapa]').className='map'+(um?' um':'');
+  const sem=!!C.semHml,prd=sem?4:5;
+  $('[data-mapa]').style.gridTemplateColumns=sem?'136px repeat(4,minmax(112px,1fr))':'';
   $('[data-mapa]').innerHTML=`<div class="track api" style="--p:${pa}%"></div>${um?'':`<div class="track front" style="--p:${pf}%"></div>`}
    <div class="lname" style="grid-row:1"><span><i class="sw" style="background:var(--blue2)"></i>${FLUXOS.api.id}</span><small class="mono">${um?'hotfix · patch → v3.7.1':`${FLUXOS.api.tipo} → v${FLUXOS.api.nova} · .NET`}</small></div>
    ${um?'':`<div class="lname" style="grid-row:2"><span><i class="sw" style="background:var(--front)"></i>${FLUXOS.front.id}</span><small class="mono">${FLUXOS.front.tipo} → v${FLUXOS.front.nova} · Angular</small></div>`}
    ${card('aber','Abertura','file',2,'','span')}
-   ${card('aqa','QA','flask',3,'grid-row:1')}${card('ahml','HML','monitor',4,'grid-row:1')}${card('aprd','PRD','rocket',5,'grid-row:1')}
-   ${um?'':card('fqa','QA','flask',3,'grid-row:2')+card('fhml','HML','monitor',4,'grid-row:2')+card('fprd','PRD','rocket',5,'grid-row:2')}
-   ${card('lib','Liberação','brief',6,'','span')}`;
+   ${card('aqa','QA','flask',3,'grid-row:1')}${sem?'':card('ahml','HML','monitor',4,'grid-row:1')}${card('aprd','PRD','rocket',prd,'grid-row:1')}
+   ${um?'':card('fqa','QA','flask',3,'grid-row:2')+(sem?'':card('fhml','HML','monitor',4,'grid-row:2'))+card('fprd','PRD','rocket',prd,'grid-row:2')}
+   ${card('lib','Liberação','brief',prd+1,'','span')}`;
   document.querySelectorAll('.st[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;pinta()});
 }
 
@@ -187,7 +190,7 @@ function detQaHml(k,amb){
       ${lin('shield-ok','Gate de segurança',bloq?badp('Bloqueou: 1 crítica sem Exceção'):ok(`Liberado · política de ${amb.toUpperCase()}: crítica e alta só passam com Exceção`))}
       ${lin('server','Deploy',falha?badp('Falhou em k3d-hml / no-2'):est==='aguard'||est==='ok'?ok(`Publicado em k3d-${amb} / valuto · 2/2 réplicas`):pl('aguardando','none'))}</div>`,
    analises:`<div class="cols"><div class="box"><h3>${ic('code')}Do Artefato <small style="color:var(--di);font-weight:400">roda uma vez</small></h3><div class="resumo" style="border:0;box-shadow:none">
-        ${lin('shield','SAST (Opengrep)',ok('1 alta, coberta'))}${lin('box','SCA e imagem (Trivy)',ok('nenhuma CVE nova'))}${lin('key','Segredos (Gitleaks)',ok('nada'))}${lin('code','code-review (agente)',ok('aprovado'))}${lin('shield','security (agente)',ok('aprovado'))}</div></div>
+        ${lin('shield','SAST (Opengrep)',ok('1 alta, coberta'))}${lin('box','SCA e imagem (Trivy)',ok('nenhuma CVE nova'))}${lin('key','Segredos (Betterleaks)',ok('nada'))}${lin('code','code-review (agente)',ok('aprovado'))}${lin('shield','security (agente)',ok('aprovado'))}</div></div>
       <div class="box"><h3>${ic('server')}Do Deploy <small style="color:var(--di);font-weight:400">por Destino</small></h3><div class="resumo" style="border:0;box-shadow:none">
         ${lin('bug','DAST '+(qa?'ativo':'passivo'),est==='bloq'?pl('barrado antes','lock'):ok('sem achado novo'))}${lin('flask','Smoke',ok('ok'))}${qa?lin('bot','qa-agent',ok('12 cenários, nenhuma falha')):''}</div></div></div>`,
    deploys:`<div class="box tw"><table><thead><tr><th>Destino</th><th>Artefato</th><th>Pipeline</th><th>Rollout</th><th>Smoke</th><th>Estado</th></tr></thead><tbody>
@@ -235,6 +238,7 @@ function detalhe(){
   else if(k.endsWith('prd'))h=detPrd(k);
   else h=detQaHml(k,k.endsWith('qa')?'qa':'hml');
   $('#detalhe').innerHTML=h;
+  document.querySelectorAll('.sv').forEach(b=>b.onclick=()=>{detQaHml.aba='analises';detalhe()});
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{detQaHml.aba=b.dataset.aba;detalhe()});
   document.querySelectorAll('[data-lib]').forEach(x=>x.onclick=()=>{x.checked?libMarcadas.add(x.dataset.lib):libMarcadas.delete(x.dataset.lib)});
 }

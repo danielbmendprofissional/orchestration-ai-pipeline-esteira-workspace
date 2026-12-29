@@ -22,8 +22,9 @@ existiam comparando fotos, sem partir do protótipo.
 - **Aguardando você:** estado por evidência (aparecem sem cor) e de quem veio o pedido.
 - **Sino de avisos** no topo: não existe no app.
 - **Gaveta de Atalho:** o quadro "Achados bloqueantes" com a contagem.
-- **Aba Análises:** o nome é o da ferramenta que a pipeline manda (`opengrep`, `zap`), sem o rótulo e o ícone por tipo
-  do protótipo.
+- **Cartões de severidade:** a API não conta o que foi coberto por Exceção, então a legenda não diz "N coberta por
+  Exceção"; mostra "sem Exceção", "não bloqueiam", "informativas" ou "nenhuma".
+- **Liberando:** a gaveta da Fatia tem o link "Acompanhar a pipeline"; o protótipo não desenha esse estado.
 - **Excluir as Fatias não liberadas** (Reverter ou Absorver): a API não tem essa operação. O botão **Excluir** da
   Liberação fica desativado e a gaveta não existe.
 
