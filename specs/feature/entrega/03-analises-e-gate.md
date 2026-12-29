@@ -89,6 +89,8 @@ Limites de entrada (validados antes de gravar): corpo até **2 MB**; até **20 A
 
 **Segurança.** O `id_token` nunca vai a log nem a corpo de erro. **Os Achados são texto de terceiro** (saída de ferramenta e de agente de IA): são armazenados e devolvidos como texto puro, com os tamanhos limitados acima, nunca interpretados e **nunca escritos no log** (o log leva só contagens e ids). Erro 4xx do gate não repete `titulo`/`descricao` dos Achados. Sem enumeração: a mesma recusa para Projeto inexistente e de outra Aplicação (`403` uniforme, como no E1). `custo_usd` é só informativo: a Esteira não recusa por ele (o teto é imposto pelo runner, ADR-0012).
 
+**Achado de código depois do qa.** A promoção só analisa a imagem. Por isso o `esteira-gate` de `hml` e de `production` copia para o Ambiente as Análises de `artefato` da última pipeline de `qa` do mesmo Fluxo (mesmo SHA) cujas fontes não vieram no corpo, e avalia tudo junto pela Política do Ambiente. A cópia guarda `HerdadaDe` (`qa`, nulo = rodou no próprio Ambiente), não leva `custo_usd` e é substituída no reenvio como as outras. Fontes que rodaram de novo valem pelo resultado novo. O template não muda. Um Ambiente mais rígido que o qa passa a barrar achado de código.
+
 ## Frontend
 Em `features/entregas` (a tela da E1b), atrás de `Features:E2`:
 - **Estado da Etapa `bloqueada`:** pill com ícone de cadeado e texto "Bloqueada" (nunca só cor), na faixa do Fluxo e no painel da Etapa; o estado da Entrega `bloqueada-ou-falha` já a cobre. `entrega.page` passa a refletir `bloqueada` vindo do `GET` e de `entrega.atualizada`.
