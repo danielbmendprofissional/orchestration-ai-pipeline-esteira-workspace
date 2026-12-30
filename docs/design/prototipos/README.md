@@ -9,6 +9,7 @@ Para ver: abra qualquer `prototipo-*.html` no navegador. Precisa de internet só
 | Arquivo | Tela | O que mostra |
 |---|---|---|
 | `prototipo-inicio.html` | Início | Indicadores, o que depende de você, Entregas em andamento e quem está em cada ambiente. Desenho aprovado em 30/12/2026. |
+| `prototipo-inicio-ambientes.html` | Início, bloco de ambientes | Barra por ambiente e uma linha por Aplicação, só as que têm algo acontecendo. Aprovado em 30/12/2026. |
 | `prototipo-painel-fatias.html` | Painel de Fatias (D1) | As 7 abas da ADR-0024, badge de estado da Fatia, seleção para abrir Entrega (Fatia sem flag travada), review e aprovar a MR, gaveta de Liberar e Excluir com links do GitLab, filtros (Aplicação com busca, Fatia, Projeto) e paginação com janela. Com 300 Fatias de teste. |
 | `prototipo-abrir-entrega.html` | Abrir Entrega (D1) | Confirma as Fatias vindas do Painel, tipo da mudança por Fluxo (minor ou major, versão prevista), hotfix de um Projeto só, resumo com os blocos "Vão junto", "MRs sem Fatia" e "Limpezas pendentes". Cenários: dependência fora da main, dependência não publicada, main vermelha, limpeza pendente. |
 | `prototipo-entrega.html` | Entrega (D1) | Mapa de etapas com uma faixa por Fluxo (Abertura, QA, HML, PRD, Liberação), estados da etapa e da Entrega, Atalho, Liberação por Fatia, Excluir. 10 cenários: normal, em fila, superada, gate bloqueou, falha, aguardando o Publicador, aguardando Liberação, hotfix, rollback, cancelada. |

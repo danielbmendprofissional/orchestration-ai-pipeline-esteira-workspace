@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Início: quem está em cada ambiente</title>
+<style>
+  :root{--bg:#0a0a0c;--s1:#101012;--s2:#161619;--ln:#232327;--ln2:#34343a;--tx:#f4f4f5;--tx2:#c4c4c8;--mu:#8e8e95;
+    --livre:#3a3a41;--andando:#3987e5;--fila:#fab219;--parado:#d03b3b}
+  body{margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,sans-serif;padding:28px}
+  .sim{max-width:1120px;margin:0 auto 12px;color:var(--mu);font-size:12.5px;display:flex;gap:8px;align-items:center}
+  .card{max-width:1120px;margin:auto;background:var(--s1);border:1px solid var(--ln);border-radius:14px;padding:20px}
+  h1{font-size:17px;margin:0 0 4px}.sub{color:var(--mu);margin:0 0 16px;font-size:13px}
+  button,input,select{font:inherit;color:var(--tx);background:var(--s2);border:1px solid var(--ln2);border-radius:9px;padding:6px 11px}
+  button{cursor:pointer}button:disabled{opacity:.4;cursor:default}button.on{border-color:var(--andando)}
+  .q{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+  .livre{background:var(--livre)}.andando{background:var(--andando)}.fila{background:var(--fila);color:#201600}.parado{background:var(--parado)}
+  .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-bottom:12px}
+  h2{font-size:13px;margin:0 0 8px;display:flex;justify-content:space-between}h2 span{color:var(--mu);font-weight:400}
+  .barra{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden}
+  .barra button{border:0;border-radius:0;padding:0;min-width:6px}
+  .legenda{display:flex;flex-wrap:wrap;gap:16px;color:var(--tx2);font-size:12.5px;margin-bottom:16px}.legenda span{display:flex;gap:7px;align-items:center}
+  .ferr{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .ferr input{min-width:260px}
+  .linha{display:grid;grid-template-columns:220px repeat(3,1fr);gap:6px;align-items:center;padding:4px 0}
+  .cab{color:var(--mu);font-size:12px;border-bottom:1px solid var(--ln);padding-bottom:8px;margin-bottom:4px}
+  .cel{height:30px;border-radius:6px;display:flex;align-items:center;padding:0 10px;font-size:12px;color:#fff;cursor:pointer}
+  .cel.fila{color:#201600}.cel.livre{color:var(--mu)}.cel.sem{background:none;border:1px dashed var(--ln2);color:var(--mu);cursor:default}
+  .linha:not(.cab):hover{background:var(--s2)}
+  .pag{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;color:var(--mu);font-size:12.5px}
+  .vazio{padding:28px;text-align:center;color:var(--mu)}
+  #dica{position:fixed;display:none;pointer-events:none;background:var(--s2);border:1px solid var(--ln2);border-radius:10px;padding:10px 12px;box-shadow:0 12px 32px #000c;min-width:240px;font-size:12.5px;z-index:2}
+  #dica b{font-size:13.5px}#dica div{display:flex;align-items:center;gap:8px;margin-top:6px;color:var(--tx2)}
+</style>
+</head>
+<body>
+<div class="sim">Só para a prévia, simular com: <button data-q="10">10 aplicações</button><button data-q="200" class="on">200 aplicações</button></div>
+<div class="card">
+  <h1>Quem está em cada ambiente</h1>
+  <p class="sub" id="sub"></p>
+  <div class="resumo" id="resumo"></div>
+  <div class="legenda" id="legenda"></div>
+  <div class="ferr"><input id="busca" type="search" placeholder="Buscar qualquer aplicação" aria-label="Buscar aplicação"><button id="todas">Mostrar também as paradas</button></div>
+  <div id="lista"></div>
+  <div class="pag"><label>Por página <select id="por"><option>5</option><option>10</option><option>20</option></select></label><span id="faixa"></span><span><button id="ant">‹</button> <button id="prox">›</button></span></div>
+</div>
+<div id="dica" role="tooltip"></div>
+<script>
+const E=[['livre','Nada em andamento'],['andando','Publicando ou esperando aprovação'],['fila','Na fila'],['parado','Com problema']];
+const A=[['qa','QA'],['hml','Homologação'],['prd','Produção']];
+const base=['Cobrança','Cadastro','Extrato','Pedidos','Estoque','Contratos','Portal','Agenda','Folha','Frete'];
+let apps=[],pagina=0,filtro=null,todas=false;const $=s=>document.querySelector(s);
+function simular(q){let s=7;const sorte=()=>(s=(s*16807)%2147483647)/2147483647;
+  const estado=amb=>{const r=sorte(),l={qa:[.7,.89,.95],hml:[.82,.92,.96],prd:[.9,.95,.97]}[amb];return r<l[0]?0:r<l[1]?1:r<l[2]?2:3};
+  apps=Array.from({length:q},(_,i)=>({nome:base[i%10]+' '+String(Math.floor(i/10)+1).padStart(2,'0'),
+    qa:estado('qa'),hml:sorte()<.15?null:estado('hml'),prd:estado('prd'),v:'v'+(1+i%4)+'.'+(i%12)+'.0'}));pagina=0;desenhar()}
+const peso=a=>Math.max(...A.map(([k])=>a[k]??0));
+function desenhar(){const ativas=apps.filter(a=>peso(a)>0),t=$('#busca').value.trim().toLowerCase();
+  $('#sub').textContent=`${apps.length} aplicações: ${ativas.length} com algo acontecendo, ${apps.length-ativas.length} paradas.`;
+  $('#resumo').innerHTML=A.map(([amb,rot])=>{const com=apps.filter(a=>a[amb]!==null),n=E.map((_,k)=>com.filter(a=>a[amb]===k).length);
+    return `<section><h2>${rot}<span>${com.length-n[0]} de ${com.length} com algo</span></h2><div class="barra">${E.map((e,k)=>n[k]?`<button class="${e[0]}" style="flex:${n[k]}" data-f="${amb}:${k}" aria-label="${rot}: ${n[k]} ${e[1]}" data-d="<b>${rot}</b><div>${n[k]} · ${e[1]}</div>"></button>`:'').join('')}</div></section>`}).join('');
+  $('#legenda').innerHTML=E.map(e=>`<span><i class="q ${e[0]}"></i>${e[1]}</span>`).join('')+(filtro?`<button id="limpar">Filtro: ${A.find(a=>a[0]===filtro[0])[1]}, ${E[filtro[1]][1]} ✕</button>`:'');
+  let lista=apps.filter(a=>t?a.nome.toLowerCase().includes(t):filtro?a[filtro[0]]===filtro[1]:todas||peso(a)>0)
+    .sort((a,b)=>peso(b)-peso(a)||a.nome.localeCompare(b.nome,'pt-BR'));
+  const por=+$('#por').value,ultima=Math.max(0,Math.ceil(lista.length/por)-1);pagina=Math.min(pagina,ultima);
+  $('#lista').innerHTML=lista.length?`<div class="linha cab"><span>Aplicação</span>${A.map(a=>`<span>${a[1]}</span>`).join('')}</div>`+lista.slice(pagina*por,(pagina+1)*por).map(a=>{
+    const dica=`<b>${a.nome}</b>`+A.map(([k,r])=>a[k]===null?`<div>${r}: não tem</div>`:`<div><i class='q ${E[a[k]][0]}'></i>${r}: ${E[a[k]][1]}${k==='prd'&&a[k]===0?' · '+a.v:''}</div>`).join('');
+    return `<div class="linha"><span>${a.nome}</span>${A.map(([k])=>a[k]===null?'<span class="cel sem">não tem</span>':`<span class="cel ${E[a[k]][0]}" tabindex="0" data-d="${dica}">${a[k]?E[a[k]][1]:k==='prd'?a.v:''}</span>`).join('')}</div>`}).join('')
+    :'<div class="vazio">Nada acontecendo em nenhum ambiente.</div>';
+  $('#faixa').textContent=lista.length?`${pagina*por+1}–${Math.min(lista.length,(pagina+1)*por)} de ${lista.length}`:'0';
+  $('#ant').disabled=!pagina;$('#prox').disabled=pagina>=ultima;
+  $('#todas').textContent=todas?'Esconder as paradas':'Mostrar também as paradas';esconder()}
+const esconder=()=>$('#dica').style.display='none';
+document.addEventListener('mouseover',e=>{const c=e.target.closest('[data-d]'),d=$('#dica');if(!c)return esconder();
+  d.innerHTML=c.dataset.d;d.style.display='block';const r=c.getBoundingClientRect();
+  d.style.left=Math.min(r.left,innerWidth-d.offsetWidth-8)+'px';d.style.top=(r.bottom+d.offsetHeight+10>innerHeight?r.top-d.offsetHeight-8:r.bottom+8)+'px'});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.q){document.querySelectorAll('[data-q]').forEach(x=>x.classList.toggle('on',x===b));filtro=null;todas=false;simular(+b.dataset.q);return}
+  if(b.dataset.f){const [amb,k]=b.dataset.f.split(':');filtro=[amb,+k]}else if(b.id==='limpar')filtro=null;else if(b.id==='todas')todas=!todas;
+  else if(b.id==='ant')pagina--;else if(b.id==='prox')pagina++;pagina=['ant','prox'].includes(b.id)?pagina:0;desenhar()});
+$('#busca').oninput=$('#por').onchange=()=>{pagina=0;desenhar()};
+simular(200);
+</script>
+</body>
+</html>
