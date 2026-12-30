@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proposta: paginação, Desligar, Liberação e aviso</title>
+<link rel="stylesheet" href="base.css">
+<style>
+body{display:block}
+main{max-width:1180px;margin:0 auto}
+section{margin-top:40px}
+section>h2{font-size:18px;margin-bottom:4px}
+section>p{color:var(--mu);margin-bottom:14px;max-width:72ch}
+
+/* paginação */
+.item{display:flex;gap:12px;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.item b{font-family:var(--mono);color:var(--mu);font-weight:500}
+.pag2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:var(--mu);font-size:13px}
+.pag2 .esq{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pag2 select{height:32px;border-radius:8px;border:1px solid var(--ln2);background:var(--s1);color:var(--tx);padding:0 8px;font:inherit}
+.pag2 .nums{display:flex;gap:4px;align-items:center}
+.pag2 .nums button{display:grid;place-items:center;min-width:32px;height:32px;border-radius:8px;border:1px solid var(--ln2);background:var(--s1);color:var(--tx2)}
+.pag2 .nums button.on{border-color:var(--blue2);background:var(--blue-bg);color:var(--tx)}
+.pag2 .nums button:disabled{opacity:.4;cursor:not-allowed}
+.pag2 .nums span{min-width:20px;text-align:center}
+
+/* gaveta e pop-up */
+.gav{width:min(480px,100%);border:1px solid var(--ln2);border-radius:12px;background:var(--s1);padding:20px 22px}
+.gav h3{font-size:19px;margin:6px 0 14px}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:10px;font-size:13px}
+.dl dt{color:var(--mu)}
+.rodape-g{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;border-top:1px solid var(--ln);padding-top:14px}
+dialog{margin:auto;width:min(440px,92vw);border:1px solid var(--ln2);border-radius:12px;background:var(--s1);color:var(--tx);padding:20px 22px}
+dialog::backdrop{background:#000B}
+dialog h3{font-size:17px}
+dialog textarea{width:100%;min-height:90px;margin-top:6px;border-radius:8px;border:1px solid var(--ln2);background:var(--s2);color:var(--tx);padding:10px;font:inherit}
+.aviso{margin-top:12px;padding:10px 12px;border:1px solid var(--run-ln);background:var(--run-bg);color:var(--run-tx);border-radius:8px;font-size:13px}
+[hidden]{display:none!important}
+
+/* liberação */
+.cartoes{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cartoes .pill{padding:8px 14px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;border-bottom:1px solid var(--ln);text-align:left;font-size:13px}
+th{color:var(--mu);font-weight:600}
+a{color:var(--blue-tx)}
+</style>
+</head>
+<body>
+<main>
+<h1>Proposta para aprovar</h1>
+<p class="meta">Nada disto está implementado. Os números são de exemplo.</p>
+
+<section>
+  <h2>1. Paginação, igual em toda a Esteira</h2>
+  <p>À esquerda, quantos por página (5, 10 ou 20; começa em 5) e o resumo. À direita, primeira, anterior, números, próxima e última.</p>
+  <div class="box" id="lista"></div>
+  <div class="pag2">
+    <div class="esq">
+      <label>Por página <select id="tam" aria-label="Itens por página"><option selected>5</option><option>10</option><option>20</option></select></label>
+      <span id="info" aria-live="polite"></span>
+    </div>
+    <div class="nums" id="nums" role="navigation" aria-label="Paginação"></div>
+  </div>
+</section>
+
+<section>
+  <h2>2. Desligar</h2>
+  <p>A gaveta da Fatia liberada mostra só um botão. A escolha do que desligar abre num pop-up, o mesmo na tela da Entrega. Fatia liberada não mostra mais Abrir review, Reprovar e Aprovar.</p>
+  <div class="gav">
+    <span class="pill ok">Liberada</span> <span style="color:var(--mu)">B5</span>
+    <h3>Mensagem da API</h3>
+    <dl class="dl"><dt>Aplicação</dt><dd>Apresentação</dd><dt>Ligado em produção</dt><dd>API e Front</dd><dt>Risco</dt><dd>baixo</dd></dl>
+    <div class="rodape-g"><button class="btn d" id="abrir">Desligar…</button></div>
+  </div>
+  <dialog id="pop" aria-labelledby="pt">
+    <h3 id="pt">Desligar B5</h3>
+    <p style="color:var(--mu);margin-top:6px">Marque o que desligar em produção.</p>
+    <label class="check"><input type="checkbox" data-p="api"> API (apresentacao-api)</label>
+    <label class="check"><input type="checkbox" data-p="front"> Front (apresentacao-frontend)</label>
+    <div class="aviso" id="soApi" hidden>O front continua ligado e vai chamar uma API desligada.</div>
+    <label style="display:block;margin-top:14px">Motivo<textarea id="motivo" placeholder="Pelo menos 10 caracteres"></textarea></label>
+    <div class="rodape-g"><button class="btn g" id="fechar">Cancelar</button><button class="btn d" id="ok" disabled>Desligar</button></div>
+  </dialog>
+</section>
+
+<section>
+  <h2>3. Acompanhar a Liberação</h2>
+  <p>O cartão Liberação do mapa passa a ter os estados abaixo e abre este quadro, atualizado ao vivo, com o link de cada pipeline.</p>
+  <div class="cartoes">
+    <span class="pill">Não iniciado</span><span class="pill run">Aguardando Liberação</span><span class="pill blue">Liberando</span>
+    <span class="pill run">Liberada em parte</span><span class="pill ok">Concluído</span><span class="pill bad">Falhou</span>
+  </div>
+  <div class="box">
+    <table>
+      <thead><tr><th scope="col">Fatia</th><th scope="col">Projeto</th><th scope="col">Situação</th><th scope="col">Pipeline</th></tr></thead>
+      <tbody>
+        <tr><td>B5 Mensagem da API</td><td>apresentacao-api</td><td><span class="stat ok">Ligado</span></td><td><a href="#">ver no GitLab</a></td></tr>
+        <tr><td>B5 Mensagem da API</td><td>apresentacao-frontend</td><td><span class="stat run">Ligando</span></td><td><a href="#">ver no GitLab</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>4. Aviso ao abrir a Entrega</h2>
+  <p>Aparece no Fluxo do front quando o código da Fatia já está em produção. O front continua na Entrega: é por ele que a flag é ligada depois.</p>
+  <div class="aviso">O código da B5 já está em produção no front desde a v1.2.1, desligado. Vai o mesmo código; a flag só liga na Liberação.</div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),TOTAL=100;let pag=1,tam=5;
+function desenha(){
+  const max=Math.ceil(TOTAL/tam),ini=(pag-1)*tam+1,fim=Math.min(TOTAL,pag*tam);
+  $('#lista').innerHTML=Array.from({length:fim-ini+1},(_,i)=>`<div class="item"><b>${ini+i}</b><span>Achado de exemplo ${ini+i}</span></div>`).join('');
+  $('#info').textContent=`${ini}–${fim} de ${TOTAL}`;
+  const ns=[...new Set([1,pag-1,pag,pag+1,max])].filter(n=>n>=1&&n<=max).sort((a,b)=>a-b);
+  const b=(t,p,rot,off,on)=>`<button type="button" data-ir="${p}" aria-label="${rot}" ${off?'disabled':''} ${on?'class="on" aria-current="page"':''}>${t}</button>`;
+  let ant=0;
+  $('#nums').innerHTML=b('«',1,'Primeira página',pag===1)+b('‹',pag-1,'Página anterior',pag===1)
+    +ns.map(n=>{const r=(n-ant>1?'<span aria-hidden="true">…</span>':'')+b(n,n,'Página '+n,false,n===pag);ant=n;return r}).join('')
+    +b('›',pag+1,'Próxima página',pag===max)+b('»',max,'Última página',pag===max);
+}
+$('#nums').onclick=e=>{const x=e.target.closest('button');if(x){pag=+x.dataset.ir;desenha()}};
+$('#tam').onchange=e=>{tam=+e.target.value;pag=1;desenha()};
+desenha();
+const marcados=()=>[...document.querySelectorAll('[data-p]:checked')].map(x=>x.dataset.p);
+function confere(){const m=marcados();$('#soApi').hidden=!(m.length===1&&m[0]==='api');$('#ok').disabled=!m.length||$('#motivo').value.trim().length<10}
+$('#pop').oninput=confere;
+$('#abrir').onclick=()=>$('#pop').showModal();
+$('#fechar').onclick=$('#ok').onclick=()=>$('#pop').close();
+</script>
+</body>
+</html>

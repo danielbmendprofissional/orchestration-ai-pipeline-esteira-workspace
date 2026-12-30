@@ -42,8 +42,10 @@ A gaveta **Substituir** não está desenhada em protótipo nenhum: usa o mesmo f
 
 ## Acrescentado no app em 30/12/2026, sem desenho no protótipo
 
-- **Paginação** em todas as listas e tabelas (5, 10 ou 20 por página; começa em 10).
-- **Liberação:** a gaveta de Desligar oferece "a Fatia inteira" ou "só o front".
+- **Paginação** em todas as listas e tabelas (5, 10 ou 20 por página; começa em 5).
+- **Desligar** é um pop-up (tela da Entrega e gaveta da Fatia no Painel): caixas por Projeto, aviso se a API sai e o front fica, e motivo (ADR-0029).
+- **Liberação:** tabela "Flags em produção" na Entrega (Fatia, Projeto, situação, pipeline).
+- **Abertura:** aviso no Fluxo quando o código da Fatia já está em produção.
 - **Quem ordenou:** o campo sugere as pessoas com papel na Aplicação e aceita nome digitado.
 - **Reviews:** escolher a validade do preview (até 1 ano) e **Prorrogar**.
 - **Mapa da Entrega:** faixa "aguardando a API" no Fluxo do front (ADR-0028).
