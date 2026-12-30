@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Reviews (proposta em cartões)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+.topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sel{padding:8px 12px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--tx2);font:inherit}
+.cartao{border:1px solid var(--ln);border-radius:14px;background:var(--s1);margin-bottom:14px}
+.cab{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--ln);flex-wrap:wrap}
+.cab .cod{font-family:var(--mono);font-size:12.5px;color:var(--blue-tx);background:var(--blue-bg);border-radius:6px;padding:3px 8px}
+.cab h2{font-size:16px;margin:0}
+.cab .app{color:var(--mu);font-size:12.5px}
+.cab .ac{margin-left:auto;display:flex;gap:8px}
+.corpo{display:grid;grid-template-columns:1fr 1.2fr}
+.bloco{padding:14px 18px;min-width:0}
+.bloco+.bloco{border-left:1px solid var(--ln)}
+.bloco h3{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);margin:0 0 10px}
+.mr{display:grid;grid-template-columns:48px 40px 1fr;gap:10px;align-items:center;min-height:30px;font-size:13.5px}
+.mr a,.lk{color:var(--blue-tx);font-size:13px;text-decoration:none}
+.mr a:hover,.lk:hover{text-decoration:underline}
+.ci{display:flex;align-items:center;gap:7px;color:var(--tx2)}
+.pt{width:8px;height:8px;border-radius:50%;background:var(--mu);flex:none}
+.pt.ok{background:var(--ok)}.pt.run{background:var(--run)}.pt.bad{background:var(--bad)}
+.estado{display:flex;align-items:center;gap:9px;font-weight:600;font-size:14px}
+.pv-sub{color:var(--mu);font-size:12.5px;font-weight:400;margin:3px 0 12px 17px}
+.pv-acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:17px}
+.pv-passos{display:flex;gap:6px;margin:0 0 12px 17px;max-width:360px}
+.pv-passos i{height:4px;border-radius:4px;flex:1;background:var(--ln2)}
+.pv-passos i.feito{background:var(--ok)}.pv-passos i.agora{background:var(--run)}
+details.menu{position:relative}
+details.menu>summary{list-style:none;cursor:pointer}
+details.menu>summary::-webkit-details-marker{display:none}
+.drop{position:absolute;z-index:5;top:calc(100% + 6px);left:0;min-width:200px;background:var(--s2);border:1px solid var(--ln2);border-radius:10px;padding:6px;box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.drop button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);font:inherit;font-size:13px;padding:8px 10px;border-radius:7px;cursor:pointer}
+.drop button:hover{background:var(--s3)}
+.drop hr{border:0;border-top:1px solid var(--ln);margin:5px 0}
+.drop .perigo{color:var(--bad-tx)}
+dialog{background:var(--s1);color:var(--tx);border:1px solid var(--ln2);border-radius:14px;padding:20px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog h2{font-size:16px;margin:0 0 6px}
+dialog p{color:var(--tx2);font-size:13.5px;margin:0 0 14px}
+dialog label{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--ln);border-radius:9px;margin-bottom:6px;font-size:13.5px;cursor:pointer}
+dialog label span{color:var(--mu)}
+dialog .fim{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+@media (max-width:860px){.corpo{grid-template-columns:1fr}.bloco+.bloco{border-left:0;border-top:1px solid var(--ln)}.cab .ac{margin-left:0;width:100%}}
+</style></head>
+<body data-pagina="reviews">
+<nav data-menu></nav>
+<main>
+  <div class="crumb">Painel de Fatias / Reviews</div>
+  <h1>Reviews</h1>
+  <div class="topo"><p class="resumo-t" data-resumo style="margin:0"></p><select class="sel" aria-label="Aplicação"><option>Todas as aplicações</option><option>Apresentação</option><option>Valuto</option></select></div>
+  <div data-lista></div>
+</main>
+<dialog id="prorrogar"><h2>Prorrogar o preview</h2><p data-quem></p>
+  <label><input type="radio" name="d" checked> 1 semana <span>até 12/01</span></label>
+  <label><input type="radio" name="d"> 30 dias <span>até 04/02</span></label>
+  <label><input type="radio" name="d"> 90 dias <span>até 05/04</span></label>
+  <label><input type="radio" name="d"> 1 ano <span>até 05/01/2028</span></label>
+  <div class="fim"><button class="btn g" data-fechar>Cancelar</button><button class="btn p" data-fechar>Prorrogar</button></div></dialog>
+<dialog id="apagar"><h2>Apagar o preview?</h2><p>O endereço sai do ar agora. A merge request continua aberta, e dá para pedir o preview de novo.</p>
+  <div class="fim"><button class="btn g" data-fechar>Cancelar</button><button class="btn d" data-fechar>Apagar preview</button></div></dialog>
+<script src="comum.js"></script>
+<script>
+const R = [
+  {cod:'B8',titulo:'Plataforma da API',app:'Apresentação',mrs:[['API','!3','ok','verde'],['Front','!9','ok','verde']],pv:'pronto'},
+  {cod:'B9',titulo:'Hora do servidor',app:'Apresentação',mrs:[['API','!4','ok','verde']],pv:'montando'},
+  {cod:'V12',titulo:'Extrato por período',app:'Valuto',mrs:[['API','!31','run','rodando']],pv:'nao'},
+  {cod:'V14',titulo:'Comprovante em PDF',app:'Valuto',mrs:[['Front','!33','ok','verde']],pv:'falhou'}
+];
+const PV = {
+  pronto:`<div class="estado"><span class="pt ok"></span>Preview no ar</div><div class="pv-sub">Expira em 7 dias, em 06/01</div>
+    <div class="pv-acoes"><button class="btn p">Abrir preview ↗</button>
+    <details class="menu"><summary class="btn g">Validade ▾</summary><div class="drop"><button data-abre="prorrogar">Prorrogar…</button><hr><button class="perigo" data-abre="apagar">Apagar preview…</button></div></details>
+    <a class="lk" href="#">Pipeline do preview</a></div>`,
+  montando:`<div class="estado"><span class="pt run"></span>Montando o preview</div><div class="pv-sub">Gerando a imagem · começou há 2 min</div>
+    <div class="pv-passos" aria-hidden="true"><i class="feito"></i><i class="agora"></i><i></i></div>
+    <div class="pv-acoes"><a class="lk" href="#">Ver pipeline do preview</a></div>`,
+  falhou:`<div class="estado"><span class="pt bad"></span>O preview falhou</div><div class="pv-sub">Parou ao gerar a imagem</div>
+    <div class="pv-acoes"><button class="btn g">Tentar de novo</button><a class="lk" href="#">Ver o que falhou</a></div>`,
+  nao:`<div class="estado"><span class="pt"></span>Sem preview</div><div class="pv-sub">Quando pedido, fica no ar por 1 semana</div>
+    <div class="pv-acoes"><button class="btn g">Pedir preview</button></div>`
+};
+document.querySelector('[data-resumo]').textContent = `${R.length} em revisão · 1 com preview no ar`;
+document.querySelector('[data-lista]').innerHTML = R.map(r => {
+  const verde = r.mrs.every(m => m[2] === 'ok');
+  return `<article class="cartao">
+    <header class="cab"><span class="cod">${r.cod}</span><div><h2>${r.titulo}</h2><div class="app">${r.app}</div></div>
+      <div class="ac"><button class="btn d">Reprovar</button><button class="btn p" ${verde ? '' : 'disabled title="Espera o CI da merge request ficar verde"'}>Aprovar</button></div></header>
+    <div class="corpo">
+      <section class="bloco"><h3>Código</h3>${r.mrs.map(m => `<div class="mr"><span>${m[0]}</span><a href="#">${m[1]}</a><span class="ci"><span class="pt ${m[2]}"></span>CI da MR ${m[3]}</span></div>`).join('')}</section>
+      <section class="bloco"><h3>Preview</h3>${PV[r.pv]}</section>
+    </div></article>`;
+}).join('');
+document.addEventListener('click', e => {
+  const abre = e.target.closest('[data-abre]');
+  if (abre) { abre.closest('details').open = false; document.getElementById(abre.dataset.abre).showModal(); }
+  if (e.target.closest('[data-fechar]')) e.target.closest('dialog').close();
+});
+</script>
+</body></html>

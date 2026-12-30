@@ -53,3 +53,9 @@ A gaveta **Substituir** não está desenhada em protótipo nenhum: usa o mesmo f
 Entregas, Exceções, Auditoria, Aguardando você, Painel e Reviews usam o mesmo seletor com busca. Os protótipos de
 Exceções, Auditoria e Aguardando você ainda desenham um `select`: vale o seletor. Nas três a escolha é de uma
 Aplicação só, porque a API aceita uma.
+
+## Aviso da `main` (30/12/2026)
+
+A tela tem um bloco que os protótipos não desenham: na Abertura e no Painel de Fatias (quando há Fatia Pronta), cada
+Projeto com a pipeline da `main` rodando, parada ou com falha aparece com o link da pipeline. Vem de
+`GET /api/v1/aplicacoes/{id}/main` e se atualiza sozinho enquanto há pipeline rodando.
