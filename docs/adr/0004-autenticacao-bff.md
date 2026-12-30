@@ -24,3 +24,7 @@ Status: Aceito · 2026-10-21 · Substitui JWT Bearer validado direto pela API ·
 ## Atualização (X5, 2026-12-26)
 
 Com `Autenticacao:RequerHttps`, os cookies levam prefixo: `__Host-esteira_session` e `__Secure-esteira_login` (o de login tem `Path=/api/v1/auth`, que o `__Host-` não permite). Diverge do nome `<projeto>_session` de `docs/agents/padrao-api.md`, "Sessão (BFF / token handler)".
+
+## 30/12/2026: quem entra cai no Início
+
+O front só manda o `returnUrl` quando ele é o link de um item (tem id no caminho ou `#item=`). Listas e painéis voltam para o Início.
