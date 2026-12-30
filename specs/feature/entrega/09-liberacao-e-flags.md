@@ -120,3 +120,9 @@ Marca `E7` em todos (formato por stack em `docs/agents/orchestration.md`).
 - **Integração (PostgreSQL real, RabbitMQ real):** migração expand-only; índices únicos; corridas com barreira nas duas chamadas de cada par do critério 21; webhook da pipeline filha atualizando flag e Fatia (11, 12); `esteira-abrir` de `liberacao`/`flag` (10); leitor de divergência de ponta a ponta com artefato falso (18, 19); contrato OpenAPI das rotas e da leitura (24).
 - **API (HTTP):** `404`/`403`/`409`/`422` das rotas novas, flag desligado (22).
 - **Template (conferência, sem teste automatizado):** premissas (a) e (b) do pré-requisito, com o resultado anotado na MR.
+
+## Atualização de 2026-12-30: liberação por Projeto (ADR-0029)
+
+- `POST` de liberar aceita `retidos: [{ fatia, projetoId }]`: os Projetos que ficam para depois. Só o front pode ficar (`liberacao.so-o-front-pode-ficar`).
+- Estado novo `liberada-em-parte`. Liberar depois liga só o que falta; não dá para excluir.
+- Desligar aceita `projetoId`: desliga só o front e a Fatia volta a `liberada-em-parte`.

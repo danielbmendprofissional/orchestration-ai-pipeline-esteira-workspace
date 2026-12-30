@@ -119,3 +119,7 @@ Marca `E7b` em todos (formato por stack em `docs/agents/orchestration.md`).
 - **API (HTTP):** `404`/`403`/`409`/`422`/`400` das rotas novas e o contrato OpenAPI (6–11, 14, 18).
 - **Front (Vitest + testing-library):** abas e linhas por estado, gavetas Liberar e Excluir (foco, `Esc`, erro, motivo, um envio por clique), recarga que falha depois da ação aceita (16, 17), sem permissão (14), flag desligada (18).
 - **E2E + axe:** o cenário de preview "Aprovador de negócio" abre a aba, libera uma Fatia e exclui outra (`axe` sem violações nas gavetas).
+
+## Atualização de 2026-12-30 (ADR-0029)
+
+A Fatia `liberada-em-parte` aparece aqui com os Projetos que faltam. Liberar liga só eles, sem smoke nem ZAP. Excluir não é oferecido.

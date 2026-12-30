@@ -107,3 +107,7 @@ Todo teste leva a marca `P2` (`docs/agents/orchestration.md`, "Marca da fatia no
 - [ ] `docs/mudancas-infra.md`, item 2: corrigir "`api` a partir da P2" para "a partir da P2b" (a P2 não escreve no GitLab); a spec da P1 já diz P2b.
 - [ ] `docs/design/prototipos/`: acrescentar os diálogos de Aprovar e Reprovar ao `prototipo-painel-fatias.html` (ou registrar no README que o desenho deles nasce no `ui`, com o humano validando na MR).
 - [ ] `esteira-frontend/docs/PENDENCIAS.md`: a pendência do build `preview` ("quando a P2 ligar o preview") passa a apontar para a P2b.
+
+## Atualização de 2026-12-30: validade do preview
+
+- O preview vale 7 dias. Na tela Reviews dá para **Prorrogar** (30, 90, 180 ou 365 dias): `POST /api/v1/aplicacoes/{id}/fatias/{codigo}/preview/prorrogar` `{ dias }`, de 1 a 365, para quem pode abrir review. Aprovar ou reprovar continua apagando o preview.

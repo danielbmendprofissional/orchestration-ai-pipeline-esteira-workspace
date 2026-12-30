@@ -1,4 +1,4 @@
-# 08 — Notas de entrega: montadas pela Esteira quando o Fluxo chega ao HML, com insumos do CI e edição na tela da Entrega
+# 08 — Notas de entrega: montadas pela Esteira quando o QA do Fluxo começa, com insumos do CI e edição na tela da Entrega
 
 risco: alto   <!-- migração de banco (duas tabelas novas); campo novo opcional num corpo que o template-ci envia (`esteira-resultado`); texto de terceiro (insumos do CI) gravado e exibido -->
 base: workspace@2d973f4 · esteira-api@0b73cba · esteira-frontend@c086b11 · 2026-12-13
@@ -18,11 +18,11 @@ preview: features/entregas — rota `/entregas/<id de exemplo>` (Fluxo com Etapa
 Nenhum bloqueante. O item 5.1 do `template-ci` (exportar OpenAPI e rotas, screenshots do agente de qa e mandá-los no `esteira-resultado`) **não** é pré-requisito: a Esteira aceita o campo novo, e sem ele as Notas saem só com as Fatias. Ao fim da fatia, abrir a issue do 5.1 no `template-ci` com `/issue-ai` (pendência em `docs/mudancas-template.md`).
 
 ## Ideia
-O aprovador de negócio precisa ler, na Liberação, **o que mudou** em linguagem de produto. A E5 faz essas Notas existirem: quando o Fluxo chega ao HML a Esteira as monta, por Fatia, e o Aprovador técnico ou Membro pode ajustar o texto na tela da Entrega.
+O aprovador de negócio precisa ler, na Liberação, **o que mudou** em linguagem de produto. A E5 faz essas Notas existirem: quando o QA do Fluxo começa a Esteira as monta, por Fatia, e o Aprovador técnico ou Membro pode ajustar o texto na tela da Entrega.
 
 Decisões desta fatia (grill de 2026-12-12; ADRs e padrões não as fecham):
 - **Texto montado pela Esteira, sem IA.** Para cada Fatia do Fluxo (`FluxoFatia`): **título** = o da linha do mapa (`LeitorDoMapa`), **texto** = o primeiro parágrafo da seção `## Ideia` da spec da Fatia (`LeitorDeSpec`). Sem spec legível ou sem seção Ideia, o texto é o título. Um agente que reescreve em linguagem de produto depende do `agent-runner` (item 8 do template) e fica para depois; a Análise `tipo: agente` continua só registrando.
-- **Gerada quando a Etapa `hml` do Fluxo começa** (`esteira-abrir` do `hml` aceito), **depois** do commit da Etapa e fora da transação (lê o GitLab). Falha de leitura **não** trava o Fluxo: as Notas ficam `pendente` e o botão **Gerar notas** tenta de novo. Gerar só cria o que falta; nunca sobrescreve texto editado.
+- **Gerada quando a Etapa `qa` do Fluxo começa** (vale também para Aplicação sem HML), **depois** do commit da Etapa e fora da transação (lê o GitLab). Falha de leitura **não** trava o Fluxo: as Notas ficam `pendente` e o botão **Gerar notas** tenta de novo. Gerar só cria o que falta; nunca sobrescreve texto editado.
 - **Mudanças técnicas = insumos do CI, por Fluxo (não por Fatia):** o diff de endpoints (oasdiff do OpenAPI), o diff de rotas Angular e os links de screenshots do agente de qa vêm num campo **opcional** novo do `esteira-resultado` (`notas`). Última gravação por Fluxo vence. Sem campo, a seção "Mudanças técnicas" some. São texto de terceiro: gravado e devolvido como texto puro, nunca em log.
 - **Edição na tela da Entrega.** Membro, Aprovador técnico ou MOR editam o texto de cada Nota enquanto o Fluxo não é Superado. **Regenerar** uma Nota descarta a edição e volta ao texto montado, com confirmação. Toda edição e regeneração é auditada (quem, quando). A E7 trava a edição ao liberar, e a lê na gaveta de Liberação.
 - Notas são **por Fluxo**: dois Fluxos de uma Entrega têm Notas independentes (um Fluxo por Projeto, cada um com as suas Fatias).
@@ -42,7 +42,7 @@ Migration (schema `esteira`), expand-only:
 | `NotaDeEntrega` | `Id`, `FluxoId`, `CodigoFatia` (maiúsculo, igual ao `FluxoFatia`), `Titulo` (até 200), `Texto` (até 4000), `Origem` (`gerada` \| `editada`), `GeradaEm`, `EditadaEm?`, `EditadaPorSub?`, `EditadaPorNome?`, `Versao` (int, token de concorrência) |
 | Índice único `NotaDeEntrega(FluxoId, CodigoFatia)` | defesa final contra duas gerações simultâneas |
 | `InsumoDasNotas` | `FluxoId` (único), `Endpoints` (jsonb: até 200 `{metodo, caminho, mudanca, resumo?}`), `Rotas` (jsonb: até 200 `{caminho, mudanca}`), `Screenshots` (jsonb: até 20 `{rota, url}`), `RecebidoEm` |
-| `Fluxo.NotasGeradasEm?` | preenchido quando a primeira geração completa termina; nulo = `pendente` (se a Etapa hml já começou) |
+| `Fluxo.NotasGeradasEm?` | preenchido quando a primeira geração completa termina; nulo = `pendente` (se a Etapa qa já começou) |
 
 `mudanca` ∈ `adicionado` \| `alterado` \| `removido`. `url` só `https`, até 500 caracteres. Texto de Nota e de insumo é texto puro (sem HTML interpretado).
 

@@ -39,3 +39,11 @@ existiam comparando fotos, sem partir do protótipo.
 ## Sem protótipo
 
 A gaveta **Substituir** não está desenhada em protótipo nenhum: usa o mesmo formato das outras gavetas.
+
+## Acrescentado no app em 30/12/2026, sem desenho no protótipo
+
+- **Paginação** em todas as listas e tabelas (5, 10 ou 20 por página; começa em 10).
+- **Liberação:** a gaveta de Desligar oferece "a Fatia inteira" ou "só o front".
+- **Quem ordenou:** o campo sugere as pessoas com papel na Aplicação e aceita nome digitado.
+- **Reviews:** escolher a validade do preview (até 1 ano) e **Prorrogar**.
+- **Mapa da Entrega:** faixa "aguardando a API" no Fluxo do front (ADR-0028).

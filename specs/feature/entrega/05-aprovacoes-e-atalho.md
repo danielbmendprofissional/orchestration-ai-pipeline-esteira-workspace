@@ -93,3 +93,9 @@ Marca `E3` em todos (formato por stack em `docs/agents/orchestration.md`).
 - **Aplicação:** handlers com repositórios falsos: papéis e 404/403 (8), limites e motivo (4, 7, 11), Atalho com lote atômico (10, 13), auditoria e evento (1, 10).
 - **Integração (PostgreSQL real):** migração expand-only e persistência dos campos; Etapa `reprovada` lida de volta; corrida com barreira nas duas chamadas de cada par listado no critério 15, incluindo a corrida com o webhook; contrato OpenAPI das rotas e das permissões (16); flag desligado (17); gate de produção intacto com Etapas `pulada` (14).
 - **Front (Vitest + axe):** botões por permissão e motivo no `title`, gavetas Reprovar e Atalho, pill de autoaprovação, Etapas `reprovada`/`pulada` (18); E2E dos cenários do preview com axe na tela da Entrega.
+
+## Atualização de 2026-12-30
+
+- **Confirmar a produção é recusado na hora** (`aprovacao.producao-bloqueada`) quando o que o QA achou já bloqueia pela política de produção, considerando as Exceções vigentes. A reanálise da imagem pelo Trivy continua.
+- **Quem ordenou** (Atalho e Exceção em lote): a tela sugere as pessoas com papel na Aplicação e aceita um nome digitado. O nome digitado não é conferido; a confirmação por e-mail fica para depois.
+- **Ordem** (ADR-0028): o front só é aprovado ou confirmado depois da API.

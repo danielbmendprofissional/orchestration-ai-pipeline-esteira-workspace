@@ -210,6 +210,7 @@ function detPrd(k){
     ${lin('box','Backup pré-publicação',pl('pg_dump de produção antes da migration, guardando os 3 últimos','file'))}</div>`;
 }
 const libMarcadas=new Set(['V9','V10']);
+const frontDepois=new Set(); // Fatias em que só a API é liberada agora (ADR-0029)
 function detLib(){
   const est=CEN[cen].c.lib,libera=est==='aguard';
   const ambos=['aprd','fprd'].every(k=>['ok'].includes(CEN[cen].c[k]));
@@ -219,11 +220,12 @@ function detLib(){
    <div class="sub">${ic('layers')}Fatias desta Entrega</div>
    <div class="box">${FATIAS.map(f=>{const dois=f.p.length>1,bloq=dois&&!ambos;
      return `<div class="fs"><div class="l1"><label><input type="checkbox" data-lib="${f.c}" ${libMarcadas.has(f.c)&&!bloq?'checked':''} ${libera&&!bloq?'':'disabled'} ${bloq?'title="Uma Fatia api + frontend só é liberada quando os dois Fluxos estão em produção"':''}><span class="cod">${f.c}</span><span class="tt">${f.t}</span></label>
-       <span class="proj">${f.p.map(x=>`<span class="chip">${ic(x==='API'?'server':'monitor')}${x}</span>`).join('')}</span>${bloq?`<span class="dir2">${ic('lock')} espera os dois Fluxos em produção</span>`:''}</div>
+       <span class="proj">${f.p.map(x=>`<label class="chip"><input type="checkbox" data-proj="${f.c}" data-tipo="${x}" ${libMarcadas.has(f.c)&&!bloq&&(x==='API'||!frontDepois.has(f.c))?'checked':''} ${libera&&!bloq?'':'disabled'}>${ic(x==='API'?'server':'monitor')}${x}</label>`).join('')}</span>${bloq?`<span class="dir2">${ic('lock')} espera os dois Fluxos em produção</span>`:''}</div>
        <div class="links">${links(f).map(ln).join('')}</div></div>`}).join('')}</div>
    <div class="sub">${ic('arrow')}Ordem da Liberação</div>
    <div class="ordem"><span class="chip">${ic('server')}1 · API</span>${ic('arrow')}<span class="chip">${ic('monitor')}2 · Front</span></div>
    <p class="txt" style="margin-top:8px">O botão <b>Liberar os dois Fluxos</b> liga a API e depois o front na mesma ação. A Esteira recusa ligar o flag de uma Fatia enquanto a Fatia de que ela depende não estiver liberada, e diz qual é. O Atalho não pula essa trava. Smoke e ZAP passivo rodam uma vez, depois, para o conjunto.</p>
+   <p class="txt" style="margin-top:8px">Em cada Fatia dá para liberar <b>só a API</b> ou <b>a API e o front</b>, nunca só o front. A que ficar com o front para depois é <b>liberada em parte</b>.</p>
    <p class="txt" style="margin-top:8px">As Fatias que você não marcar ficam <b>aguardando liberação</b>, em produção com o flag desligado, no menu do Painel de Fatias.</p>`;
 }
 function detSem(k){
@@ -240,7 +242,11 @@ function detalhe(){
   $('#detalhe').innerHTML=h;
   document.querySelectorAll('.sv').forEach(b=>b.onclick=()=>{detQaHml.aba='analises';detalhe()});
   document.querySelectorAll('[data-aba]').forEach(b=>b.onclick=()=>{detQaHml.aba=b.dataset.aba;detalhe()});
-  document.querySelectorAll('[data-lib]').forEach(x=>x.onclick=()=>{x.checked?libMarcadas.add(x.dataset.lib):libMarcadas.delete(x.dataset.lib)});
+  document.querySelectorAll('[data-lib]').forEach(x=>x.onclick=()=>{x.checked?libMarcadas.add(x.dataset.lib):libMarcadas.delete(x.dataset.lib);frontDepois.delete(x.dataset.lib);detalhe()});
+  document.querySelectorAll('[data-proj]').forEach(x=>x.onclick=()=>{const c=x.dataset.proj;
+    if(x.dataset.tipo==='API'){x.checked?(libMarcadas.add(c),frontDepois.add(c)):libMarcadas.delete(c)}
+    else{x.checked?(libMarcadas.add(c),frontDepois.delete(c)):frontDepois.add(c)}
+    detalhe()});
 }
 
 /* ações da etapa, no canto inferior direito; o motivo de um botão desativado vai no title */
