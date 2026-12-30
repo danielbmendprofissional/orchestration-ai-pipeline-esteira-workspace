@@ -59,3 +59,12 @@ Aplicação só, porque a API aceita uma.
 A tela tem um bloco que os protótipos não desenham: na Abertura e no Painel de Fatias (quando há Fatia Pronta), cada
 Projeto com a pipeline da `main` rodando, parada ou com falha aparece com o link da pipeline. Vem de
 `GET /api/v1/aplicacoes/{id}/main` e se atualiza sozinho enquanto há pipeline rodando.
+
+## Espera do GitLab, exceção para produção e Política do admin (30/12/2026)
+
+- **Entrega:** enquanto há Ação na fila ou o GitLab ainda não avisou a Etapa, aparece a faixa "Aguardando o GitLab" com o
+  indicador girando. Vem de `aguardandoGitLab` em cada Fluxo, some sozinha e a consulta de 3 s para junto.
+- **Entrega, produção:** quando o Confirmar é recusado pelo que o QA achou, aparece o botão "Abrir exceção para
+  produção", para quem aceita exceção em lote.
+- **Política de segurança:** para o MOR, Crítica e Alta são editáveis em QA, HML e produção, e o Ambiente aumentado
+  aparece como `afrouxada` (ADR-0030).

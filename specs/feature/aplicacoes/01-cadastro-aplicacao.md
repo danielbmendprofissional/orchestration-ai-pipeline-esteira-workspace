@@ -79,7 +79,7 @@ Feature `features/aplicacoes/` (padrao-frontend: api service · domain service �
   - **Cadastro**: nome, sigla, ativa, grupo (edita só quem `podeEditar`).
   - **Projetos**: cadastrados, com stack e dependências; "Adicionar projetos" abre a lista do grupo com checkbox e stack sugerida editável.
   - **Ambientes e destinos**: matriz Projeto × Ambiente (habilitar/desabilitar) e Destinos de cada célula, com editor chave→valor.
-  - **Política de segurança**: tabela severidade × Ambiente (review, qa, hml, produção) e modo avisa/bloqueia; o piso fixo aparece travado.
+  - **Política de segurança**: tabela severidade × Ambiente (review, qa, hml, produção) e modo avisa/bloqueia; Crítica e Alta aparecem travadas fora de `review` para quem não é MOR (ADR-0030).
   - **Pessoas e papéis**: matriz pessoa × papel; adicionar (busca em `Pessoa`) e remover só com `podeGerenciarPapeis`.
 - Ação que o usuário não pode fazer não aparece (vem de `/permissoes`, nenhuma regra de papel no front).
 - **Preview:** sessão falsa (MOR) e dados falsos de 2 Aplicações, tipados pelos tipos gerados.
@@ -101,7 +101,7 @@ Feature `features/aplicacoes/` (padrao-frontend: api service · domain service �
 9. Se alguém tentar desabilitar `producao`, a Esteira deve recusar (`ambiente.producao-obrigatorio`).
 10. Se a configuração de um Destino tiver chave cujo nome indique segredo (contém `PASSWORD`, `SENHA`, `SECRET`, `TOKEN`, `KEY`, `CREDENTIAL`, sem diferenciar maiúsculas), a Esteira deve recusar (`destino.configuracao-com-segredo`) e a mensagem deve orientar a cadastrar como variável no GitLab.
 11. Se um limite de severidade for negativo, a Esteira deve recusar (`politica.limite-negativo`); `null` significa sem limite.
-11a. Se a alteração afrouxar o piso fixo — em `qa`, `hml` ou `producao`, modo diferente de `bloqueia` ou limite de Crítica/Alta acima de 0 ou ausente — a Esteira deve recusar (`politica.abaixo-do-minimo`). Endurecer é permitido (ex.: `review` bloqueando, Média com limite).
+11a. Em `qa`, `hml` e `producao` o modo é sempre `bloqueia` e o limite de Crítica e Alta nasce em 0 (ADR-0030). Se o modo mudar, ou se quem não é MOR aumentar o limite de Crítica ou Alta, a Esteira deve recusar (`politica.abaixo-do-minimo`). O MOR pode aumentar, e a mudança fica na Auditoria com quem fez, o antes e o depois. Endurecer é permitido a quem edita a Política (ex.: `review` bloqueando, Média com limite).
 12. Enquanto o usuário não tiver papel na Aplicação e não for MOR, a Esteira não deve listá-la nem devolver o detalhe (404, não 403).
 13. Se um usuário sem o papel exigido chamar uma rota de alteração, a Esteira deve recusar com 403 (`acesso.papel-insuficiente`).
 14. Quando qualquer item do cadastro é alterado, a Esteira deve registrar, na mesma transação, quem, quando e o antes/depois.
