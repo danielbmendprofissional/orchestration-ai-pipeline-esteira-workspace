@@ -47,7 +47,7 @@
 - **Código do front:** `esteira-frontend/docs/PENDENCIAS.md`.
 - **Infra e template:** `docs/mudancas-infra.md` e `docs/mudancas-template.md`.
 - **Orquestração:** `ai-base/PENDENCIAS.md` e `ai-ops/PENDENCIAS.md` (Kubernetes, runbook de nascimento de projeto, backup do `.env` e do OmniRoute, atualizações, limpeza de cluster e volumes).
-- **A decidir:** se o audit trail da X1 substitui a aplicação externa que seria integrada; se o cartão "Aguardando você" deve respeitar o filtro de Aplicação.
+- **A decidir:** se o audit trail da X1 substitui a aplicação externa que seria integrada. (O cartão "Aguardando você" passou a respeitar o filtro de Aplicação em 30/12/2026.)
 
 Lista completa e contagem: `node .claude/scripts/pendencias.mjs --lista`.
 

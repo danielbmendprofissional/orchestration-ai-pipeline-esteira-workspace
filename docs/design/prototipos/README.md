@@ -8,6 +8,7 @@ Para ver: abra qualquer `prototipo-*.html` no navegador. Precisa de internet só
 
 | Arquivo | Tela | O que mostra |
 |---|---|---|
+| `prototipo-inicio.html` | Início | Indicadores, o que depende de você, Entregas em andamento e quem está em cada ambiente. Desenho aprovado em 30/12/2026. |
 | `prototipo-painel-fatias.html` | Painel de Fatias (D1) | As 7 abas da ADR-0024, badge de estado da Fatia, seleção para abrir Entrega (Fatia sem flag travada), review e aprovar a MR, gaveta de Liberar e Excluir com links do GitLab, filtros (Aplicação com busca, Fatia, Projeto) e paginação com janela. Com 300 Fatias de teste. |
 | `prototipo-abrir-entrega.html` | Abrir Entrega (D1) | Confirma as Fatias vindas do Painel, tipo da mudança por Fluxo (minor ou major, versão prevista), hotfix de um Projeto só, resumo com os blocos "Vão junto", "MRs sem Fatia" e "Limpezas pendentes". Cenários: dependência fora da main, dependência não publicada, main vermelha, limpeza pendente. |
 | `prototipo-entrega.html` | Entrega (D1) | Mapa de etapas com uma faixa por Fluxo (Abertura, QA, HML, PRD, Liberação), estados da etapa e da Entrega, Atalho, Liberação por Fatia, Excluir. 10 cenários: normal, em fila, superada, gate bloqueou, falha, aguardando o Publicador, aguardando Liberação, hotfix, rollback, cancelada. |
@@ -40,7 +41,7 @@ Para ver: abra qualquer `prototipo-*.html` no navegador. Precisa de internet só
 
 - **Estado da Fatia:** badge pequeno com ícone e texto, sem barra de progresso. Neutro (Planejada, Com spec, Excluída riscada, Liberada com confirmado em cinza claro), azul (Em execução, Em revisão, Em Entrega) e âmbar (Pronta para Entrega, Aguardando liberação). O progresso é texto na linha.
 - **Aplicação com 50 apps:** seletor com busca e várias escolhas (Recentes, contagem, 8 por vez), nunca um `select` com a lista inteira. Paginação com janela de páginas (`1 2 … 5 6 7 … 59 60`), "Ir para" e "Por página".
-- **Liberação:** gaveta lateral com Notas de entrega, Fatias com caixa por Fatia e links do GitLab (issue, MR, commit, só o que existir), ordem API e depois front, **Liberar selecionadas** à direita e **Excluir** (reverter ou absorver, com motivo) à esquerda.
+- **Liberação:** gaveta lateral com Notas de entrega, Fatias com caixa por Fatia e links do GitLab (issue, MR, commit, só o que existir), ordem API e depois front, **Liberar selecionadas** à direita e **Excluir** (com motivo) à esquerda. Na Liberação não há reverter ou absorver: o código já está em produção (spec 12).
 - **Conferência de escopo:** no resumo da Abertura, em blocos recolhidos de uma linha ("Vão junto, com o flag desligado", "MRs mergeadas sem Fatia", "Limpezas pendentes do Projeto"). Só avisam, nunca bloqueiam.
 - **Celular:** só o Aguardando você ganha desenho próprio (folha de decisão com botões grandes). O e-mail leva por link a essa folha, já logado, e **nunca aprova direto**. As outras telas só não quebram ao estreitar.
 - **Diálogos Aprovar e Reprovar do Painel (P2):** não existem nos protótipos. O desenho nasceu no agente `ui`, com spartan/ui e as regras do `DESIGN.md` (Aprovar lista as MRs, API primeiro; Reprovar pede o Comentário com contador de 2000 caracteres); o humano valida na MR da P2.

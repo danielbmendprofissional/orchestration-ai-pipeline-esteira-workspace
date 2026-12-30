@@ -5,6 +5,10 @@ base: workspace@12c9d48 · esteira-api@0491cb6 · esteira-frontend@4cd7e6f · 20
 flag: sim   <!-- `Features:E7b`: desligado, a Esteira se comporta como na E7/E7c (sem aba, sem Liberar depois, sem Excluir; rotas novas respondem 404). Só vale com `Features:E7` e `Features:P1` ligados -->
 preview: features/fatias — rota `/fatias` (aba "Aguardando liberação")
 
+## Excluir na tela da Entrega (30/12/2026)
+
+O botão **Excluir** da Liberação abre uma gaveta com as Fatias com flag em `aguardando` (liberada em parte não entra), o motivo e a confirmação; chama a rota de excluir, uma vez por Fatia. Só ativa depois da decisão da Liberação e com `permissoes.podeExcluir`.
+
 ## Contexto necessário
 - CONTEXT-MAP.md (Liberação, Feature flag, Fatia, Aguardando liberação, Painel de Fatias, Excluir, Papéis, Ação do bot)
 - docs/adr/0019-feature-flags-e-liberacao.md ("Cancelamento"), 0023-etapas-do-fluxo.md ("Fatias aguardando liberação", "Excluir uma Fatia"), 0024-painel-de-fatias.md (abas e linha), 0025-refinamentos-nomes-fatia-sem-flag-e-travas.md ("Dependência entre Projetos", "Lembrete de dívida", "Flags"), 0010 (Ações do bot), 0003-erros.md

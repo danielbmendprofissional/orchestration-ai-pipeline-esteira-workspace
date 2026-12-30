@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Início (protótipo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--serie-a:#2D6BFF;--serie-b:#D9732A}
+.topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
+.topo h1{margin-right:auto}
+.alterna{display:inline-flex;border:1px solid var(--ln2);border-radius:9px;padding:3px;background:var(--s1)}
+.alterna button{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--mu);padding:6px 12px;border-radius:7px;font-size:13px}
+.alterna button.on{background:var(--s3);color:#fff;box-shadow:inset 0 1px 0 var(--hl)}
+.filtrobar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.campo{display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--mu);min-width:260px}
+.campo input{border:0;background:none;color:var(--tx);font:inherit;outline:none;width:100%}
+.sel{padding:7px 12px;border:1px solid var(--ln2);border-radius:9px;background:var(--s1);color:var(--tx2);font:inherit}
+
+/* lista enxuta */
+.lista{border:1px solid var(--ln);border-radius:12px;background:var(--s1);box-shadow:inset 0 1px 0 var(--hl);overflow:hidden}
+.cab,.ent{display:grid;grid-template-columns:minmax(220px,1fr) minmax(460px,1.7fr) 110px 96px 20px;gap:16px;align-items:center;padding:0 20px}
+.cab{height:38px;color:var(--di);font-size:12px;border-bottom:1px solid var(--ln);background:var(--s2)}
+.ent{min-height:64px;padding-top:10px;padding-bottom:10px;border-bottom:1px solid var(--ln);color:inherit;text-decoration:none}
+.ent:last-child{border-bottom:0}.ent:hover{background:var(--s2)}
+.nome{display:flex;align-items:center;gap:8px;font-weight:600}
+.sub2{color:var(--di);font-size:12.5px;margin-top:2px}
+.faixas{display:grid;gap:6px}
+.fx{display:grid;grid-template-columns:180px auto;gap:12px;align-items:center;font-size:12.5px}
+.fx .proj{color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.passos{display:flex;align-items:center;gap:3px}
+.ps{position:relative;width:20px;height:20px;display:grid;place-items:center;color:var(--di)}
+.ps .i{width:15px;height:15px}
+.ps:not(:last-child)::after{content:"";position:absolute;left:19px;top:9px;width:3px;height:2px;background:var(--ln2)}
+.ps.ok{color:var(--ok-tx)}.ps.run{color:var(--run-tx)}.ps.bad{color:var(--bad-tx)}.ps.void{color:var(--ln2)}
+.etapa{font-size:12.5px;color:var(--tx2);font-weight:600}
+.vez{font-size:12.5px;color:var(--di);display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pagl{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--mu);font-size:13px}
+.nums{display:flex;gap:4px}
+.nums button{min-width:32px;height:32px;border-radius:8px;border:1px solid var(--ln2);background:var(--s1);color:var(--tx2)}
+.nums button.on{border-color:var(--blue2);background:var(--blue-bg);color:#fff}
+.nums button:disabled{opacity:.4;cursor:not-allowed}
+
+/* painel */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.kpi{border:1px solid var(--ln);border-radius:12px;background:linear-gradient(180deg,var(--s1),#0C0C0E);box-shadow:inset 0 1px 0 var(--hl);padding:16px 18px}
+.kpi .top{display:flex;justify-content:space-between;color:var(--mu);font-size:13px;font-weight:600}
+.kpi b{display:block;font-size:30px;font-weight:650;letter-spacing:-.02em;margin:6px 0 2px}
+.kpi small{color:var(--mu);font-size:12.5px}
+.grade2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.grade2 .panel{margin:0}
+.legenda{display:flex;gap:14px;font-size:12px;color:var(--mu)}
+.legenda span{display:inline-flex;align-items:center;gap:6px}
+.legenda i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.grafico{position:relative}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico .eixo{fill:var(--di);font-size:11px}
+.grafico .grade{stroke:var(--ln);stroke-width:1}
+.grafico .rot{fill:var(--tx2);font-size:12px}
+.grafico .val{fill:var(--tx2);font-size:12px;font-weight:600}
+.grafico .alvo{fill:transparent}
+.dica{position:absolute;pointer-events:none;background:var(--s3);border:1px solid var(--ln2);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--tx);box-shadow:0 8px 20px #000A;white-space:nowrap;transform:translate(-50%,-100%);margin-top:-8px;z-index:2}
+.dica small{display:block;color:var(--mu)}
+.amb{display:grid;grid-template-columns:130px repeat(3,1fr);gap:8px;align-items:center;font-size:12.5px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.amb:last-child{border-bottom:0}.amb .h{color:var(--mu);font-weight:600}
+.slot{border:1px solid var(--ln2);border-radius:8px;padding:8px 12px;background:var(--s2);color:var(--tx2);display:flex;align-items:center;gap:6px;min-height:34px}
+.slot.livre{border-style:dashed;color:var(--di);background:none}
+.slot.ocup{border-color:#2D6BFF66;background:var(--blue-bg)}
+.hfl{display:grid;grid-template-columns:minmax(0,1.6fr) 220px 180px 210px;gap:16px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);font-size:13px}
+.hfl:last-child{border-bottom:0}.hfl .pj{font-family:var(--mono);font-size:12.5px;color:var(--tx2)}
+.hfl .lk2{display:inline-flex;align-items:center;gap:6px;color:var(--blue-tx);font-size:12.5px}.hfl .lk2:hover{text-decoration:underline}
+.hfl .acao{display:flex;gap:8px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+@media (max-width:1100px){.hfl{grid-template-columns:1fr}.hfl .acao{justify-content:flex-start}}
+.slot.bloq{border-color:var(--bad-ln);background:var(--bad-bg);color:var(--bad-tx)}
+@media (max-width:1100px){.cab{display:none}.ent{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grade2{grid-template-columns:1fr}}
+
+.ver{color:var(--blue-tx);font-size:13px}.ver:hover{text-decoration:underline}
+.lin{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--ln);font-size:13px;color:inherit;text-decoration:none}
+.lin:last-child{border-bottom:0}.lin:hover{background:var(--s2)}
+.lin b{display:block;font-weight:600;overflow-wrap:anywhere}.lin small{display:block;color:var(--di);margin-top:2px}
+.nada{color:var(--mu);font-size:13px;padding:16px 0;text-align:center}
+.grade2 .panel:only-child{grid-column:1/-1}
+@media (max-width:1100px){.grade2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head>
+<body data-pagina="inicio">
+<nav data-menu></nav>
+<main>
+  <h1>Início</h1><p style="color:var(--mu);margin:4px 0 20px">Olá, Daniel.</p>
+  <div class="kpis">
+    <div class="kpi"><div class="top">Entregas abertas</div><b>2</b><small>em 1 Aplicação</small></div>
+    <div class="kpi"><div class="top">Aguardando você</div><b>3</b><small>em todas as suas Aplicações</small></div>
+    <div class="kpi"><div class="top">Bloqueadas ou com falha</div><b>1</b><small>Extrato mensal</small></div>
+    <div class="kpi"><div class="top">Tempo médio até produção</div><b>4,2 h</b><small>6 publicações · últimas 8 semanas</small></div>
+  </div>
+  <div class="grade2">
+    <section class="panel"><div class="ph"><h2>Precisa de você</h2><a class="ver" href="prototipo-aguardando.html">Ver tudo</a></div>
+      <a class="lin" href="#"><span><b>Aprovar QA <span class="mono">#E-12</span></b><small>Apresentação · há 2 h</small></span><span class="btn g sm">Aprovar</span></a>
+      <a class="lin" href="#"><span><b>Liberar Fatias <span class="mono">#E-11</span></b><small>Apresentação · há 1 dia</small></span><span class="btn g sm">Liberar</span></a>
+    </section>
+    <section class="panel"><div class="ph"><h2>Entregas em andamento</h2><a class="ver" href="prototipo-entregas.html">Ver todas</a></div>
+      <a class="lin" href="#"><span><b>Extrato mensal</b><small>Apresentação</small></span><span class="pill bad">Bloqueada</span></a>
+      <a class="lin" href="#"><span><b>Notificações de limite</b><small>Apresentação</small></span><span class="pill run">Aguardando liberação</span></a>
+    </section>
+  </div>
+  <section class="panel"><div class="ph"><h2>Quem está em cada ambiente</h2></div>
+    <div class="amb" style="grid-template-columns:1fr 1fr 1fr"><span class="h">Projeto</span><span class="h">QA</span><span class="h">PRD</span></div>
+    <div class="amb" style="grid-template-columns:1fr 1fr 1fr"><span>apresentacao-api</span><span class="slot ocup">Extrato mensal</span><span class="slot livre">livre · v1.4.0</span></div>
+    <div class="amb" style="grid-template-columns:1fr 1fr 1fr"><span>apresentacao-frontend</span><span class="slot livre">livre</span><span class="slot livre">livre · v1.3.1</span></div>
+  </section>
+</main>
+<script src="comum.js"></script>
+</body></html>

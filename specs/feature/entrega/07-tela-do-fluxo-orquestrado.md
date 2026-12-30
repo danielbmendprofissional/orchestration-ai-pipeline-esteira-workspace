@@ -5,6 +5,8 @@ base: workspace@f19434f · esteira-frontend@5807121 · 2026-12-11
 flag: sim   <!-- `Features:E4c`: desligado, a tela se comporta como na E3 (sem fila, sem Superado, sem Substituir/Reexecutar). Os dados vêm da API só com `Features:E4` ligado -->
 preview: features/entregas — rota `/entregas/<id de exemplo>`
 
+> 30/12/2026: a imagem é construída uma vez por commit. A opção "Rodar o fluxo inteiro de novo" refaz os passos e os scans, nunca a imagem que já existe.
+
 ## Contexto necessário
 - CONTEXT-MAP.md (Fluxo, Etapa, Ambiente, Destino, Deploy, Em fila, Superado, Ocupação)
 - docs/adr/0021-esteira-autoridade-do-processo.md ("Vários Fluxos ao mesmo tempo, e ocupação"), 0023-etapas-do-fluxo.md ("Estados": Em fila, Superado, ordem do estado da Entrega), 0025-refinamentos-nomes-fatia-sem-flag-e-travas.md ("Entrega superada no qa"), 0019-feature-flags-e-liberacao.md, 0003-erros.md
@@ -18,11 +20,11 @@ A API da E4 já orquestra e devolve os dados (`estado` do Fluxo, `posicaoNaFila`
 
 - **Em fila:** a faixa do Fluxo diz em que Ambiente espera, a posição e **quem ocupa** (`ocupadoPor`). Na fila do `hml`, com `podeSubstituir`, aparece **Substituir**: gaveta que mostra **quem será Superado**, pede **motivo obrigatório** e confirma. Na produção não há Substituir.
 - **Superado:** a faixa do Fluxo mostra "Superado por <Fluxo/Entrega>", as Etapas pendentes ficam como canceladas, e cada Fatia cujo flag segue ligado no `qa` mostra o aviso "flag ainda ligado no qa até o próximo deploy" (`flagLigadoNoQaAteOProximoDeploy`). O estado da Entrega ganha **Superada** (todos os Fluxos Superados), com o texto de que as Fatias voltaram a Prontas para Entrega.
-- **Reexecutar:** no painel de uma Etapa `falhou`, com `podeReexecutar`, o botão **Reexecutar** (confirmação simples) e, na mesma gaveta, a opção "Reconstruir a imagem" (`reconstruir: true`). Sem a opção marcada, a API decide sozinha entre reaproveitar e reconstruir; a tela só mostra o que ela devolveu.
+- **Reexecutar:** no painel de uma Etapa `falhou`, com `podeReexecutar`, o botão **Reexecutar** (confirmação simples) e, na mesma gaveta, a opção "Rodar o fluxo inteiro de novo" (`reconstruir: true`). Sem a opção marcada, a API decide sozinha entre reaproveitar e reconstruir; a tela só mostra o que ela devolveu.
 - **Deploy por Destino:** o painel da Etapa lista os Deploys (Destino, estado: executando, concluído, falhou, cancelado), só leitura.
 
 Decisões desta fatia (as ADRs e a spec 06 não as fecham):
-- **A tela nunca decide papel.** Botão sem `podeSubstituir`/`podeReexecutar` fica desativado com o motivo no `title`, como na E3. A opção "Reconstruir a imagem" exige Aprovador técnico ou MOR e a API não devolve uma permissão própria dela: a opção aparece sempre que Reexecutar está habilitado e um `403` vira a mensagem da API no toast, sem repetir a regra no front. Pendência de API registrada: expor `podeReexecutarReconstruindo`.
+- **A tela nunca decide papel.** Botão sem `podeSubstituir`/`podeReexecutar` fica desativado com o motivo no `title`, como na E3. A opção "Rodar o fluxo inteiro de novo" exige Aprovador técnico ou MOR e a API não devolve uma permissão própria dela: a opção aparece sempre que Reexecutar está habilitado e um `403` vira a mensagem da API no toast, sem repetir a regra no front. Pendência de API registrada: expor `podeReexecutarReconstruindo`.
 - **Ambiente da fila:** `ambienteDaFila` é derivado na tela da primeira Etapa `hml`/`prd` ainda `nao-iniciado` com a anterior `concluido` (e `qa` `concluido` para o `hml`); se a API passar a devolver o Ambiente, vale o campo dela.
 - **Reexecutar por Destino não existe:** a rota é por Etapa; o Deploy por Destino é só leitura.
 
@@ -42,7 +44,7 @@ Em `features/entregas`, camadas do `padrao-frontend.md`.
 - **Domínio** (`entregas.service.ts` e o serviço de comando seguinte ao padrão de `aprovacoes-da-entrega.service.ts`): `substituir` e `reexecutar` com estado de envio, erro por `code` (`fluxo.nao-esta-na-fila`, `etapa.reexecucao-invalida`) e recarga da Entrega ao sucesso.
 - **`fluxo-faixa`**: distintivo do estado do Fluxo (ícone + texto, nunca só cor): "Em fila no HML · posição N · ocupado por …"; "Superado por …"; botão **Substituir** só com `Features:E4c`, Fluxo `em-fila` no `hml` e `podeSubstituir` (desativado com `title` se o Fluxo está na fila mas a permissão é falsa). Etapas de Fluxo Superado em tom neutro "Cancelada/Superada". Lista de Fatias do Fluxo mostra o aviso do flag.
 - **`substituir-gaveta.component`** (dumb, no molde da gaveta do Atalho): título, o Fluxo que será Superado (`ocupadoPor`), motivo obrigatório (contador, limite do contrato), confirmar/cancelar, foco preso e Esc fecha; erro da API dentro da gaveta.
-- **`etapa-painel`**: lista **Deploys por Destino**; botão **Reexecutar** na Etapa `falhou` com `podeReexecutar`; gaveta/diálogo de confirmação com a opção "Reconstruir a imagem" e a explicação de quando a API reaproveita ou reconstrói.
+- **`etapa-painel`**: lista **Deploys por Destino**; botão **Reexecutar** na Etapa `falhou` com `podeReexecutar`; gaveta/diálogo de confirmação com a opção "Rodar o fluxo inteiro de novo" e a explicação de quando a API reaproveita ou reconstrói.
 - **Cabeçalho da página**: estado da Entrega `superada` com texto "Entrega superada: um Artefato mais novo tomou o QA; as Fatias voltaram a Prontas para Entrega" (prototipo cenário `sup`); a ordem do estado mais urgente segue a ADR-0023.
 - **Tempo real:** nenhuma mudança; `entrega.atualizada` já recarrega (fila, Superado e Deploy chegam por ele).
 - **Flag:** `Features:E4c` em `public/features.json` e leitura pelo mesmo mecanismo da E3; desligado = tudo acima invisível e a tela idêntica à da E3.
@@ -63,7 +65,7 @@ N/A. Só a chave `Features:E4c` em `features.json` (ligada por padrão, ADR-0026
 7. Quando uma Fatia de Fluxo Superado traz `flagLigadoNoQaAteOProximoDeploy`, a tela deve avisar que o flag segue ligado no `qa` até o próximo deploy; sem o campo, nenhum aviso.
 8. Quando o estado da Entrega é `superada`, o cabeçalho deve mostrar "Superada", o texto de que as Fatias voltaram a Prontas para Entrega e nenhum botão de ação.
 9. Quando uma Etapa está `falhou` e `podeReexecutar` é verdadeiro, o painel deve mostrar **Reexecutar**; sem a permissão, desativado com o `title`; em outro estado da Etapa, o botão não deve existir.
-10. Quando a pessoa confirma Reexecutar, a tela deve chamar a rota uma vez com `reconstruir` igual ao da caixa "Reconstruir a imagem" (padrão falso), recarregar a Entrega e fechar; se a API devolve `403` ou `etapa.reexecucao-invalida`, mostrar a mensagem dela, sem repetir a regra de papel.
+10. Quando a pessoa confirma Reexecutar, a tela deve chamar a rota uma vez com `reconstruir` igual ao da caixa "Rodar o fluxo inteiro de novo" (padrão falso), recarregar a Entrega e fechar; se a API devolve `403` ou `etapa.reexecucao-invalida`, mostrar a mensagem dela, sem repetir a regra de papel.
 11. Quando a Etapa tem `deploys[]`, o painel deve listar cada Destino com o estado (executando, concluído, falhou, cancelado) em ícone e texto, sem botão de ação por Destino.
 12. Quando chega `entrega.atualizada` do `entregaId` em tela, a página deve refletir fila, Superado e Deploys sem fechar o painel aberto (reaproveita a recarga única da E1b).
 13. A tela deve escapar `ocupadoPor`, `superadoPor`, motivo e nome de Destino, e nunca decidir papel: a visibilidade e o habilitar dos botões vêm só de `Features:E4c` e de `permissoes`.

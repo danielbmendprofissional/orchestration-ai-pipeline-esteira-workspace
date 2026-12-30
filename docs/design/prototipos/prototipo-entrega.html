@@ -285,8 +285,8 @@ function abreAtalho(){
 }
 function abreExcluir(){
   gaveta(`<div class="dh"><div><span class="pill neutro">${ic('trash')}Excluir</span><h2>Excluir as Fatias não liberadas</h2></div><button class="x" data-fecha aria-label="Fechar">${ic('x')}</button></div>
-   <div class="excl"><label><input type="radio" name="d" checked><span><b>Reverter</b> — desliga o flag em todos os ambientes e pede uma Fatia de limpeza (<span class="mono">V9-L</span>) que remove o código.</span></label>
-   <label><input type="radio" name="d"><span><b>Absorver</b> — o código e o flag continuam e passam a ser declarados na próxima Entrega.</span></label></div>
+   <p>A Fatia fica Excluída, o flag segue desligado e a limpeza do código vira uma Fatia. Não dá para desfazer.</p>
+   <div class="excl"><label><input type="checkbox" checked><span class="mono">V9</span></label></div>
    <label class="rotc">Motivo (obrigatório)</label><textarea class="campo2" placeholder="Por que excluir?"></textarea>`,
    `<button class="btn g esq" data-fecha>Cancelar</button><button class="btn d" data-fecha>Confirmar exclusão</button>`);
 }

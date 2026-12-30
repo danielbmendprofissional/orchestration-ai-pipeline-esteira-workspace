@@ -25,8 +25,6 @@ existiam comparando fotos, sem partir do protótipo.
 - **Cartões de severidade:** a API não conta o que foi coberto por Exceção, então a legenda não diz "N coberta por
   Exceção"; mostra "sem Exceção", "não bloqueiam", "informativas" ou "nenhuma".
 - **Liberando:** a gaveta da Fatia tem o link "Acompanhar a pipeline"; o protótipo não desenha esse estado.
-- **Excluir as Fatias não liberadas** (Reverter ou Absorver): a API não tem essa operação. O botão **Excluir** da
-  Liberação fica desativado e a gaveta não existe.
 
 ## Difere por decisão
 
