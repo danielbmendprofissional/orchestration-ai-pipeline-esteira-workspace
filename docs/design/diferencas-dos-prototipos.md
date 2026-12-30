@@ -47,3 +47,9 @@ A gaveta **Substituir** não está desenhada em protótipo nenhum: usa o mesmo f
 - **Quem ordenou:** o campo sugere as pessoas com papel na Aplicação e aceita nome digitado.
 - **Reviews:** escolher a validade do preview (até 1 ano) e **Prorrogar**.
 - **Mapa da Entrega:** faixa "aguardando a API" no Fluxo do front (ADR-0028).
+
+## Filtro por Aplicação (30/12/2026)
+
+Entregas, Exceções, Auditoria, Aguardando você, Painel e Reviews usam o mesmo seletor com busca. Os protótipos de
+Exceções, Auditoria e Aguardando você ainda desenham um `select`: vale o seletor. Nas três a escolha é de uma
+Aplicação só, porque a API aceita uma.
