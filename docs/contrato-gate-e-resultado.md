@@ -13,7 +13,7 @@ Estas rotas **não têm feature flag**: um gate que responde 200 "por estar desl
 | `POST /api/pipeline/v2/gate` | depois do stage `security`, antes do deploy | decide: libera ou bloqueia o deploy |
 | `POST /api/pipeline/v2/resultado` | depois do deploy e das verificações (smoke, ZAP, rollout, agente de qa) | só registra; pode marcar a Etapa `bloqueada`, o que barra a próxima promoção |
 
-Processos aceitos nas duas: `process=fluxo` com `env=qa` ou `env=production` (Atalho), e `process=promocao` com `env=hml` ou `env=production`. O Atalho também passa pelo gate. Outra combinação: `422 pipeline.processo-nao-suportado`.
+Processos aceitos nas duas: `process=fluxo` com `env=qa` ou `env=production` (Atalho), e `process=promocao` com `env=hml` ou `env=production`. O Atalho também passa pelo gate. O `resultado` aceita ainda `process=liberacao` com `env=production` (smoke e ZAP passivo depois de ligar os flags, ADR-0023), mesmo com a Entrega já encerrada. Outra combinação: `422 pipeline.processo-nao-suportado`.
 
 ## Corpo (igual nas duas rotas)
 
