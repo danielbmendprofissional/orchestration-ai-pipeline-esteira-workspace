@@ -59,7 +59,7 @@ Limites de entrada (validados antes de gravar): corpo até **2 MB**; até **20 A
   "projeto": "grupo/app-api", "pipeline_id": "2841",
   "analises": [
     { "fonte": "opengrep", "tipo": "ferramenta", "escopo": "artefato", "veredito": "reprovado",
-      "achados": [ { "severidade": "high", "titulo": "SQL injection", "regra_id": "csharp.sqli", "arquivo": "src/Repo.cs", "linha": 42, "descricao": "…" } ] },
+      "achados": [ { "severidade": "high", "titulo": "SQL injection", "regra_id": "csharp.sqli", "arquivo": "src/Repo.cs", "linha": 42, "descricao": "…", "trecho": "…" } ] },
     { "fonte": "agent-security", "tipo": "agente", "escopo": "artefato", "veredito": "aprovado", "custo_usd": 0.31, "achados": [] } ] }
 ```
 
@@ -81,7 +81,7 @@ Limites de entrada (validados antes de gravar): corpo até **2 MB**; até **20 A
 
 **Leitura (front, sessão, `Features:E2`):**
 - `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/etapas/{etapa}/analises` (`etapa` = `qa`, `hml`, `prd`) → `{ gate: { momento, decisao, motivo, contagem{critica,alta,media,baixa}, decididaEm } | null, analises: [{ id, escopo, fonte, tipo, veredito, destino, custoUsd, recebidaEm, contagem{critica,alta,media,baixa,info} }] }`. Mostra as Análises da **última pipeline** que gravou naquele Ambiente (maior `PipelineGitLabId`); Etapa sem Análise: `analises: []`, `gate: null`.
-- `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/analises/{analiseId}/achados?severidade=` (paginado, ADR-0002, `X-*`) → `[{ severidade, titulo, regraId, arquivo, linha, descricao }]`, ordenado da mais grave para a menos.
+- `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/analises/{analiseId}/achados?severidade=` (paginado, ADR-0002, `X-*`) → `[{ severidade, titulo, regraId, arquivo, linha, descricao, trecho }]`, ordenado da mais grave para a menos.
 - Quem pode ver: papel qualquer na Aplicação da Entrega ou MOR; Entrega, Fluxo ou Análise inexistente **ou** sem acesso → o mesmo `404` (`entrega.nao-encontrada`), sem revelar existência.
 - `GET /api/v1/entregas/{id}` (E1b) passa a aceitar o estado de Etapa `bloqueada` (com `codigoFalha`).
 
@@ -94,7 +94,7 @@ Limites de entrada (validados antes de gravar): corpo até **2 MB**; até **20 A
 ## Frontend
 Em `features/entregas` (a tela da E1b), atrás de `Features:E2`:
 - **Estado da Etapa `bloqueada`:** pill com ícone de cadeado e texto "Bloqueada" (nunca só cor), na faixa do Fluxo e no painel da Etapa; o estado da Entrega `bloqueada-ou-falha` já a cobre. `entrega.page` passa a refletir `bloqueada` vindo do `GET` e de `entrega.atualizada`.
-- **Painel da Etapa (qa e hml; prd só leitura):** abas **Visão geral** e **Análises**. Visão geral: os quatro contadores de severidade (Crítica, Alta, Média, Baixa) da última decisão, a linha "Gate" (Liberado / Avisou / **Bloqueou: N crítica(s)…**) e a data. **Análises:** uma tabela fixa (Análise, Onde rodou: Artefato ou o Destino, Resultado, Veredito, Achados); o ícone de olho abre os Achados (severidade, título, regra, `arquivo:linha`, descrição), filtrável por severidade, num **diálogo no meio da tela, de tamanho fixo**: filtro sem resultado mantém a tabela, com uma célula só centralizada. O Smoke não tem olho; sem Achado o olho fica desativado. Análise de agente mostra o custo (`custoUsd`) discreto.
+- **Painel da Etapa (qa e hml; prd só leitura):** abas **Visão geral** e **Análises**. Visão geral: os quatro contadores de severidade (Crítica, Alta, Média, Baixa) da última decisão, a linha "Gate" (Liberado / Avisou / **Bloqueou: N crítica(s)…**) e a data. **Análises:** uma tabela fixa (Análise, Onde rodou: Artefato ou o Destino, Resultado, Veredito, Achados); o ícone de olho abre os Achados (severidade, título, regra, `arquivo:linha` com o **trecho do código** quando a ferramenta informa, descrição), filtrável por severidade, num **diálogo no meio da tela, de tamanho fixo**: filtro sem resultado mantém a tabela, com uma célula só centralizada. O Smoke não tem olho; sem Achado o olho fica desativado. Análise de agente mostra o custo (`custoUsd`) discreto.
 - Texto de Achado e de Análise vem de terceiro: **sempre como texto** (interpolação do Angular, nunca `innerHTML`/Markdown), com quebra e corte visual seguros para cadeia longa.
 - **Ao vivo:** o `entrega.atualizada` já assinado pela E1b recarrega a Entrega; o painel aberto recarrega as Análises.
 - Sem botão de Exceção, aprovar nem Atalho (E2b e E3). Estados vazio ("nenhuma Análise recebida ainda"), carregando e erro com tentativa de novo, acessíveis (axe) e responsivos.

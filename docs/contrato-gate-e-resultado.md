@@ -23,7 +23,7 @@ Processos aceitos nas duas: `process=fluxo` com `env=qa` ou `env=production` (At
   "analises": [
     { "fonte": "opengrep", "tipo": "ferramenta", "escopo": "artefato", "veredito": "reprovado",
       "achados": [ { "severidade": "high", "titulo": "SQL injection", "regra_id": "csharp.sqli",
-                     "arquivo": "src/Repo.cs", "linha": 42, "descricao": "..." } ] },
+                     "arquivo": "src/Repo.cs", "linha": 42, "descricao": "...", "trecho": "..." } ] },
     { "fonte": "agent-security", "tipo": "agente", "escopo": "artefato", "veredito": "aprovado",
       "custo_usd": 0.31, "achados": [] } ] }
 ```
@@ -32,7 +32,7 @@ Processos aceitos nas duas: `process=fluxo` com `env=qa` ou `env=production` (At
 - Análise: `fonte` (1–64, `[a-z0-9-]`; fonte desconhecida é aceita), `tipo` (`ferramenta` | `agente`), `escopo`, `veredito` (`aprovado` | `reprovado` | `erro`), `custo_usd` (opcional, ≥ 0, só informativo), `achados` (lista, pode ser vazia ou ausente).
 - **`gate`:** `escopo` = `artefato` em toda Análise; `destino` não pode vir.
 - **`resultado`:** `escopo` = `deploy` e `destino` (nome do Destino) obrigatório em toda Análise. Rollout e health entram como Análise com `veredito` e sem Achados.
-- Achado: `severidade` (ver conversão abaixo), `titulo` (1–300), `regra_id` (até 200, opcional), `arquivo` (até 500, opcional), `linha` (≥ 1, opcional), `descricao` (até 2000, opcional).
+- Achado: `severidade` (ver conversão abaixo), `titulo` (1–300), `regra_id` (até 200, opcional), `arquivo` (até 500, opcional), `linha` (≥ 1, opcional), `descricao` (até 2000, opcional), `trecho` (código no ponto do Achado, até 1000, opcional; o scanner o omite quando pode conter segredo, e o template só o envia nos 300 achados mais graves de cada ferramenta, para caber nos 2 MB).
 - O reenvio do mesmo job (mesmo `fluxo` + ambiente + escopo + `fonte` + `destino` + `pipeline_id`) **substitui** a Análise e os Achados dela; nunca duplica.
 
 ### Limites de entrada
@@ -88,6 +88,7 @@ O `consolidated.json` do scanner (`tools/security-scanner`, `Reporting/Finding.c
 | `FilePath` | `arquivo` |
 | `Line` | `linha` |
 | `Description` | `descricao` |
+| `Snippet` | `trecho` |
 
 Valores aceitos em `severidade`, sem diferenciar maiúsculas: `critical`, `high`, `medium`, `low`, `info`. Mapeiam para `critica`, `alta`, `media`, `baixa`, `info`. **Qualquer outro valor devolve `422 pipeline.corpo-invalido`** (a Esteira não descarta Achado em silêncio): o job converte antes de enviar (`CRITICAL` → `critical` etc.; severidade desconhecida do scanner vira erro do job, não `info`). `info` é guardado e mostrado, mas nunca conta para a Política.
 
@@ -146,7 +147,7 @@ Os 422 e 409 acima são os de `TipoErro.Failure` e `Conflict` do padrão da API.
 Flag desligada: `404` só nestas rotas.
 
 - `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/etapas/{etapa}/analises` (`etapa` = `qa`, `hml`, `prd`): `{ gate: { momento, decisao, motivo, contagem{critica,alta,media,baixa}, decididaEm } | null, analises: [{ id, escopo, fonte, tipo, veredito, destino, custoUsd, recebidaEm, contagem{critica,alta,media,baixa,info} }] }`. Mostra as Análises da última pipeline que gravou no Ambiente (maior `pipeline_id`). Etapa sem Análise: `analises: []`, `gate: null`. `etapa` fora de `qa`/`hml`/`prd`: `404 entrega.nao-encontrada`.
-- `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/analises/{analiseId}/achados?severidade=` (paginado, ADR-0002, headers `X-*`): `[{ severidade, titulo, regraId, arquivo, linha, descricao }]`, da mais grave para a menos. `severidade` (`critica`, `alta`, `media`, `baixa`, `info`); outro valor: `analise.severidade-invalida`.
+- `GET /api/v1/entregas/{entregaId}/fluxos/{fluxoId}/analises/{analiseId}/achados?severidade=` (paginado, ADR-0002, headers `X-*`): `[{ severidade, titulo, regraId, arquivo, linha, descricao, trecho }]`, da mais grave para a menos. `severidade` (`critica`, `alta`, `media`, `baixa`, `info`); outro valor: `analise.severidade-invalida`.
 - Acesso: papel qualquer na Aplicação da Entrega ou MOR. Entrega, Fluxo ou Análise inexistente **ou** sem acesso: o mesmo `404 entrega.nao-encontrada`.
 - `GET /api/v1/entregas/{id}` passa a devolver o estado de Etapa `bloqueada` (com `codigoFalha` = motivo). O estado da Entrega `bloqueada-ou-falha` inclui Etapa `bloqueada`.
 

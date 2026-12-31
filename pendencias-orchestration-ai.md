@@ -381,3 +381,9 @@ Itens para o `/issue-ai` no `ai-base` (`docs-human/COMO-CRIAR-UM-PROJETO.md`, `d
 - [x] Seção 7: `status-specs.mjs` agora trata `B2-L` como Fatia à parte.
 
 **`CONTEXT-MAP.md` do workspace (glossário de termos):** os verbetes **Painel de Fatias**, **Review da Fatia**, **Feature flag**, **Fatia de limpeza (`-L`)** e **Em fila / Superado** foram **acrescentados em 2026-11-20**. A "Conferência de escopo" continua marcada "a rever" e depende do D1.
+
+## Anotado em 2026-12-31 (não implementar sem grooming)
+
+- [ ] **"Abrir a aplicação" de uma API leva à documentação dela**: link de Swagger ou Scalar sempre atualizado, ou o que a pessoa informar; bem dinâmico, podendo usar IA (agente ou MCP generativo).
+- [ ] **Esteira também com GitHub**: funcionar 100% nos dois, GitLab e GitHub, escolhido por configuração. Fica para depois de todo o resto.
+- [ ] **Agentes próprios da Esteira**: hoje os agentes estão só na máquina do Daniel; levar para dentro da Esteira para ela funcionar em qualquer máquina.
