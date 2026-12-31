@@ -159,6 +159,7 @@ tr.nova td{background:#0A4EE40D}
       <div class="tabs" role="tablist">
         <button class="tab on" data-aba="projetos"><svg class="i"><use href="#i-box"/></svg>Projetos <span class="n" data-n-proj></span></button>
         <button class="tab" data-aba="ambientes"><svg class="i"><use href="#i-server"/></svg>Ambientes e destinos</button>
+        <button class="tab" data-aba="docs"><svg class="i"><use href="#i-file"/></svg>Documentação</button>
         <button class="tab" data-aba="politica"><svg class="i"><use href="#i-shield"/></svg>Política de segurança</button>
         <button class="tab" data-aba="papeis"><svg class="i"><use href="#i-users"/></svg>Pessoas e papéis <span class="n" data-n-pes></span></button>
       </div>
@@ -298,7 +299,7 @@ function detalhe(){
   $('[data-editar]').hidden=!pode.criar();
   $('[data-n-proj]').textContent=dados.projetos.length;$('[data-n-pes]').textContent=dados.papeis.length;
   document.querySelectorAll('[data-aba]').forEach(t=>t.classList.toggle('on',t.dataset.aba===aba));
-  ({projetos:abaProjetos,ambientes:abaAmbientes,politica:abaPolitica,papeis:abaPapeis})[aba]();
+  ({projetos:abaProjetos,ambientes:abaAmbientes,docs:abaDocs,politica:abaPolitica,papeis:abaPapeis})[aba]();
 }
 document.querySelectorAll('[data-aba]').forEach(t=>t.onclick=()=>{aba=t.dataset.aba;detalhe()});
 const soLeitura=quemAltera=>`<div class="so-leitura">${ic('lock')}Somente leitura · quem altera: ${quemAltera}</div>`;
@@ -449,6 +450,50 @@ function addPessoa(){
       return `<button class="res${ja?' ja':''}" data-u="${u}" ${ja?'disabled':''}><span class="av sm">${ini(n)}</span>${n}<span class="mono" style="color:var(--di)">${u}</span><span class="dir">${ja?'já tem papel':ic('plus')+'Adicionar'}</span></button>`}).join('')||'<div class="empty" style="border:0">Ninguém encontrado</div>';
       r.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{const p=KEYCLOAK.find(k=>k[1]===b.dataset.u);dados.papeis.push({n:p[0],u:p[1],p:['membro']});fechar();detalhe()})};
     q.oninput=des;des();
+  });
+}
+
+/* aba Documentação: uma por projeto e ambiente (review não tem); o endereço padrão existe só para API */
+const AMB_DOC=['qa','hml','prd'],AMB_URL={qa:'qa',hml:'hml',prd:'production'};
+const padraoDoc=(p,x)=>dados.projetos.find(y=>y.id===p)?.stack==='dotnet'?'https://'+p.split('-')[0]+'-'+AMB_URL[x]+'.localhost/api/scalar/':'';
+const DOCS=[{p:'valuto-api',x:'qa',o:'padrao'},{p:'valuto-frontend',x:'prd',o:'outro',u:'https://docs.valuto.com.br/manual'}];
+let pagDoc=1,porDoc=5;
+const vagas=p=>AMB_DOC.filter(x=>dados.amb[p][x].on&&!DOCS.some(d=>d.p===p&&d.x===x));
+function abaDocs(){
+  const ed=pode.cad(),tot=Math.max(1,Math.ceil(DOCS.length/porDoc));pagDoc=Math.min(pagDoc,tot);
+  const de=(pagDoc-1)*porDoc,pg=DOCS.slice(de,de+porDoc);
+  const nav=DOCS.length>5?'<div class="links"><label>Por página <select class="sel sm" data-por>'+[5,10,20].map(n=>'<option '+(n===porDoc?'selected':'')+'>'+n+'</option>').join('')+'</select></label><span>'+(de+1)+'–'+(de+pg.length)+' de '+DOCS.length+'</span><span style="margin-left:auto">'
+    +[['«',1],['‹',pagDoc-1],...Array.from({length:tot},(_,i)=>[i+1,i+1]),['›',pagDoc+1],['»',tot]].map(([t,n])=>'<button class="btn sm '+(t===pagDoc?'p':'g')+'" data-ir="'+n+'" '+(n<1||n>tot?'disabled':'')+'>'+t+'</button>').join('')+'</span></div>':'';
+  $('#aba').innerHTML=(ed?'':soLeitura('Analista ou MOR'))+'<div class="box tw"><table class="clic"><thead><tr><th>Projeto</th><th>Ambiente</th><th>Origem</th><th>Endereço</th><th></th></tr></thead><tbody>'
+    +(pg.map((d,i)=>'<tr tabindex="0" data-doc="'+(de+i)+'"><td class="mono">'+d.p+'</td><td>'+AMB_N[d.x]+'</td><td>'+(d.o==='padrao'?'Padrão':'Outro endereço')+'</td><td><a class="mono" style="color:inherit;text-decoration:none" href="#" onclick="event.stopPropagation();return false">'+(d.o==='padrao'?padraoDoc(d.p,d.x):d.u)+'</a></td><td class="dir">'+ic('chev')+'</td></tr>').join('')||'<tr><td colspan="5">Nenhuma documentação cadastrada.</td></tr>')
+    +'</tbody></table></div>'+nav+'<div class="links" style="margin-top:4px">'+linkAud('Quem mudou documentações e quando')+'</div>';
+  document.querySelectorAll('[data-doc]').forEach(tr=>{tr.onclick=()=>gavetaDoc(+tr.dataset.doc);tr.onkeydown=e=>{if(e.key==='Enter')gavetaDoc(+tr.dataset.doc)}});
+  if(DOCS.length>5){$('[data-por]').onchange=e=>{porDoc=+e.target.value;pagDoc=1;abaDocs()};document.querySelectorAll('[data-ir]').forEach(b=>b.onclick=()=>{pagDoc=+b.dataset.ir;abaDocs()})}
+  barra(ed?'<button class="btn p" data-nova-doc>'+ic('plus')+'Nova documentação</button>':'');
+  if(ed)$('[data-nova-doc]').onclick=()=>gavetaDoc(-1);
+}
+function gavetaDoc(i){
+  const ed=pode.cad(),novo=i<0,d=novo?{p:'',x:'',o:'outro',u:''}:{...DOCS[i]},ro=ed?'':'readonly';
+  const titulo=novo?'Nova documentação':ed?'Editar documentação':'Documentação';
+  gaveta(topoG(novo?'':'<span class="pill">'+AMB_N[d.x]+' · <span class="mono">'+d.p+'</span></span>',titulo)+'<div data-campos></div>'
+    +rodapeG(ed,'Salvar documentação',ed&&!novo?'<button class="btn d esq" data-excluir>'+ic('trash')+'Excluir</button>':''),(g,fechar)=>{
+    const box=g.querySelector('[data-campos]'),s=g.querySelector('[data-salvar]');
+    const trava=()=>{if(s)s.disabled=!(d.p&&d.x&&(d.o==='padrao'||/^https:\/\/\S+/.test(d.u||'')))};
+    const des=()=>{const pad=d.p&&d.x?padraoDoc(d.p,d.x):'';
+      box.innerHTML=(novo?'<label class="fld"><span>Projeto</span><select class="sel" data-p><option value="">Escolha o projeto</option>'+dados.projetos.filter(p=>vagas(p.id).length).map(p=>'<option '+(p.id===d.p?'selected':'')+'>'+p.id+'</option>').join('')+'</select></label>'
+          +'<label class="fld"><span>Ambiente</span><select class="sel" data-x '+(d.p?'':'disabled')+'>'+(d.p?vagas(d.p).map(x=>'<option value="'+x+'" '+(x===d.x?'selected':'')+'>'+AMB_N[x]+'</option>').join(''):'')+'</select></label>':'')
+        +(pad?'<div class="fld"><span>Origem</span><span class="seg" role="group" aria-label="Origem">'+[['padrao','Padrão'],['outro','Outro endereço']].map(([k,n])=>'<button type="button" data-o="'+k+'" class="'+(d.o===k?'on':'')+'" '+(ed?'':'disabled')+'>'+n+'</button>').join('')+'</span></div>':'')
+        +'<label class="fld"><span>Endereço</span>'+(d.o==='padrao'?'<input class="inp mono" readonly value="'+pad+'"><small>Montado pela Esteira a partir do projeto e do ambiente.</small>':'<input class="inp mono" data-u type="url" placeholder="https://" value="'+(d.u||'')+'" '+ro+'>'+(ed?'<small>Fica visível para quem vê a aplicação. Sem usuário e senha no endereço.</small>':''))+'</label>';
+      const p=box.querySelector('[data-p]'),x=box.querySelector('[data-x]'),u=box.querySelector('[data-u]');
+      const escolher=amb=>{d.x=amb;d.o=padraoDoc(d.p,d.x)?'padrao':'outro';des()};
+      if(p)p.onchange=()=>{d.p=p.value;escolher(d.p?vagas(d.p)[0]:'')};
+      if(x)x.onchange=()=>escolher(x.value);
+      box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{d.o=b.dataset.o;des()});
+      if(u)u.oninput=()=>{d.u=u.value;trava()};
+      trava()};
+    des();
+    if(s)s.addEventListener('click',()=>{if(novo)DOCS.push(d);else DOCS[i]=d;fechar();abaDocs()});
+    g.querySelector('[data-excluir]')?.addEventListener('click',()=>{if(!confirm('Excluir a documentação de '+d.p+' em '+AMB_N[d.x]+'? O link some das telas.'))return;DOCS.splice(i,1);fechar();abaDocs()});
   });
 }
 
