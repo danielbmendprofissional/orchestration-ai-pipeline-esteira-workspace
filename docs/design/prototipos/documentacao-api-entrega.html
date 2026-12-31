@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="pt-BR" class="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Documentação da API · na Entrega</title>
+<link rel="stylesheet" href="entrega-real.css"><link rel="stylesheet" href="entrega-baixo.css"></head>
+<body>
+<main class="so-baixo"><nav class="demo" aria-label="Protótipo"></nav><est-entrega-page><div id="abaixo"></div></est-entrega-page></main>
+<script src="entrega-real.js"></script><script src="entrega-a.js"></script>
+<script>iniciar();
+const trocar=()=>document.querySelectorAll('.ph').forEach(ph=>{const api=/\bAPI\b/i.test(ph.querySelector('h3')?.textContent||'');if(!api)return;
+  ph.querySelectorAll('a,button').forEach(a=>{const t=[...a.childNodes].find(n=>n.nodeType===3&&n.textContent.includes('Abrir a aplicação'));if(t)t.textContent=t.textContent.replace('Abrir a aplicação','Abrir a documentação')})});
+new MutationObserver(trocar).observe(document.body,{childList:true,subtree:true});trocar();</script>
+</body></html>
