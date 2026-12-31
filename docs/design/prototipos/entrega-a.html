@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Entrega, proposta A (a próxima ação)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* A: uma resposta no topo (o que é comigo), a matriz compacta embaixo e o resto em abas */
+.agora{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px 16px;align-items:center;border:1px solid var(--ln2);border-radius:12px;padding:18px 20px;margin-bottom:18px;background:var(--s1)}
+.agora.run{border-color:var(--run-ln);background:var(--run-bg)}.agora.bad{border-color:var(--bad-ln);background:var(--bad-bg)}.agora.ok{border-color:var(--ok-ln);background:var(--ok-bg)}
+.agora .sinal{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--s2);border:1px solid var(--ln2)}
+.agora .sinal .i{width:22px;height:22px}
+.agora.run .sinal{color:var(--run-tx)}.agora.bad .sinal{color:var(--bad-tx)}.agora.ok .sinal{color:var(--ok-tx)}
+.agora h2{font-size:19px;letter-spacing:-.01em;text-wrap:balance}
+.agora p{color:var(--tx2);font-size:13px;margin-top:2px;max-width:72ch}
+.agora .botoes{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
+.trilho{border:1px solid var(--ln);border-radius:12px;background:var(--s1);margin-bottom:22px;overflow-x:auto}
+.tr{display:grid;grid-template-columns:170px repeat(4,minmax(150px,1fr));min-width:780px;border-bottom:1px solid var(--ln)}
+.tr:last-child{border-bottom:0}
+.tr>*{padding:10px 14px}
+.tr.cab{background:var(--s2);color:var(--mu);font-size:12px;font-weight:600}
+.tr .nome{display:flex;align-items:center;gap:8px;font-weight:600}
+.cel{display:flex;flex-direction:column;gap:4px;align-items:flex-start;border:0;background:none;text-align:left;color:inherit;border-left:1px solid var(--ln)}
+button.cel:hover{background:var(--s2)}
+.cel.sel{background:var(--blue-bg);box-shadow:inset 0 0 0 1px var(--blue2)}
+.cel small{font-size:12px;color:var(--di)}
+.ficha{border:1px solid var(--ln);border-radius:12px;background:var(--s1);margin-bottom:12px;overflow:hidden}
+.ficha.fora{border-style:dashed}
+.ficha .topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--ln)}
+.ficha .topo b{font-size:15px}
+.ficha .topo .dir{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.pj{display:grid;grid-template-columns:28px 190px 200px minmax(0,1fr);gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--ln);font-size:13px}
+.pj:last-child{border-bottom:0}
+.ficha .criado{border:0;border-radius:0}
+.ficha p.resumo-f{padding:10px 16px;color:var(--tx2);font-size:13px;border-bottom:1px solid var(--ln)}
+@media (max-width:760px){.agora{grid-template-columns:1fr}.agora .sinal{display:none}.agora .botoes{justify-content:stretch}.agora .botoes .btn{flex:1;justify-content:center;min-height:48px}.pj{grid-template-columns:28px 1fr}.pj>:nth-child(n+3){grid-column:2}}
+</style></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div data-tela></div></main>
+<script src="comum.js"></script>
+<script src="entrega-comum.js"></script>
+<script>
+let aba = 'fatias', sel = null;
+
+function agora() {
+  const n = proximo();
+  return `<section class="agora ${n.tom}" data-peca="A1" aria-live="polite">
+    <span class="sinal">${ic(n.icone, n.icone === 'run' ? 'spin' : '')}</span>
+    <div><h2>${n.titulo}</h2><p>${n.texto}</p></div>
+    <div class="botoes">${n.auto ? autoaprovacao() : ''}${n.acoes.map(a => botao(a)).join('')}</div></section>`;
+}
+
+function trilho() {
+  const lib = p => {
+    const fs = FATIAS.filter(f => !excluida(f) && f.p.includes(p));
+    const lig = fs.filter(f => flagDe(f, p) === 'ligado').length;
+    if (!cen().lib) return stat('none', 'none', 'Não iniciado');
+    if (fs.some(f => ['ligando', 'fila'].includes(flagDe(f, p)))) return stat('run', 'run', 'Ligando');
+    return lig === fs.length ? stat('ok', 'ok', 'Tudo ligado') : stat('run', 'wait', `${lig} de ${fs.length} ligadas`);
+  };
+  return `<div class="trilho" data-peca="A2">
+    <div class="tr cab"><span>Projeto</span><span>QA</span><span>HML</span><span>Produção</span><span>Liberação</span></div>
+    ${Object.entries(PROJ).map(([p, P]) => `<div class="tr"><span class="nome">${ic(P.ico)}${P.nome}</span>
+      ${['qa', 'hml', 'prd'].map(a => `<div class="cel ${sel === p + a ? 'sel' : ''}">
+        <button class="cel" style="border:0;padding:0" data-etapa="${p}:${a}" title="Ver o que sustenta esta etapa">${st(cen().f[p][a])}</button>
+        ${noAr(p, a) ? abrirApp(a, p, 'abrir aplicação') : '<small>ainda não publicada</small>'}</div>`).join('')}
+      <div class="cel">${lib(p)}${emProducao(p) ? `<small class="mono">${P.para}</small>` : ''}</div></div>`).join('')}
+  </div>`;
+}
+
+function ficha(f) {
+  if (excluida(f)) return `<article class="ficha fora"><div class="topo"><span class="mono">${f.c}</span><b>${f.t}</b>${pill('none', 'trash', 'Excluída por Daniel')}</div>${oQueCriou(f)}</article>`;
+  const marc = S.marcadas[f.c] || [], escolhe = S.cen === 'liberar';
+  const ligada = f.p.some(p => flagDe(f, p) === 'ligado'), parte = ligada && f.p.some(p => flagDe(f, p) === 'desligado');
+  return `<article class="ficha"><div class="topo">
+      ${escolhe ? `<input type="checkbox" data-marcar="${f.c}:*" ${marc.length ? 'checked' : ''} aria-label="Liberar ${f.c}">` : ''}
+      <span class="mono">${f.c}</span><b>${f.t}</b>${parte ? pill('run', 'wait', 'Liberada em parte') : ''}
+      <span class="dir"><button class="btn g sm" data-acao="nota" data-cod="${f.c}">Detalhes</button>
+      ${escolhe ? `<button class="btn d sm" data-acao="excluir" data-cod="${f.c}" ${pode('negocio') ? '' : `disabled title="${SO.negocio}"`}>${ic('trash')}Excluir</button>` : ''}
+      ${ligada ? `<button class="btn d sm" data-acao="desligar" data-cod="${f.c}">Desligar</button>` : ''}</span></div>
+    <p class="resumo-f">${f.nota}</p>
+    ${f.p.map(p => `<div class="pj">
+      <span>${escolhe ? `<input type="checkbox" data-marcar="${f.c}:${p}" ${marc.includes(p) ? 'checked' : ''} aria-label="${PROJ[p].nome}">` : ic(PROJ[p].ico)}</span>
+      <span>${PROJ[p].nome}</span>
+      <span>${cen().lib ? stat(...FLAG[flagDe(f, p)]) : st(cen().f[p].qa)}</span>
+      <span class="ambiente">${emProducao(p) ? abrirApp('prd', p, 'ver em produção') : ''}${['ligando', 'ligado'].includes(flagDe(f, p)) ? gitlab('pipeline') : ''}</span></div>`).join('')}
+  </article>`;
+}
+
+function render() {
+  const abas = [['fatias', 'Fatias', 'layers'], ['etapa', 'Resultados da etapa', 'shield'], ['notas', 'Notas de entrega', 'file']];
+  const [amb, ...resto] = cen().onde;
+  const atual = sel ? [sel.replace(/(qa|hml|prd)$/, ''), sel.match(/(qa|hml|prd)$/)[0]] : [resto[0] || 'api', amb === 'lib' ? 'prd' : amb];
+  const corpo = {
+    fatias: `<div data-peca="A3">${FATIAS.map(ficha).join('')}</div>`,
+    etapa: `<div data-peca="A4"><div class="sub" style="margin-top:0">${AMB[atual[1]]} · ${PROJ[atual[0]].nome}</div>${evidencia(atual[1], atual[0])}</div>`,
+    notas: `<div class="notas" data-peca="A5">${FATIAS.filter(f => !excluida(f)).map(f => `<div class="nota"><span class="ib">${ic('file')}</span><div><b>${f.t}</b><p>${f.nota}</p></div></div>`).join('')}</div>`,
+  }[aba];
+  setTimeout(() => {
+    $$('[data-aba]').forEach(b => b.onclick = () => { aba = b.dataset.aba; desenha(); });
+    $$('[data-etapa]').forEach(b => b.onclick = () => { const [p, a] = b.dataset.etapa.split(':'); sel = p + a; aba = 'etapa'; desenha(); });
+  });
+  return `${agora()}${trilho()}
+    <div class="tabs" role="tablist">${abas.map(([k, n, i]) => `<button class="tab ${k === aba ? 'on' : ''}" role="tab" aria-selected="${k === aba}" data-aba="${k}">${ic(i)}${n}</button>`).join('')}</div>${corpo}`;
+}
+iniciar('a');
+</script>
+</body></html>

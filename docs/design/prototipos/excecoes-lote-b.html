@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Exceções em lote, proposta B (por urgência)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* B: agrupado por urgência; um clique no grupo marca tudo o que vence e as ações ficam no cabeçalho do grupo */
+.gr{border:1px solid var(--ln);border-radius:12px;background:var(--s1);margin-bottom:16px;overflow:hidden}
+.gr.urg{border-color:var(--bad-ln)}
+.gr>header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 20px;background:var(--s2);border-bottom:1px solid var(--ln)}
+.gr>header h2{font-size:15px}
+.gr>header .dir{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lin{display:grid;grid-template-columns:16px 84px minmax(0,1fr) 150px;gap:14px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--ln);font-size:13px}
+.lin:last-child{border-bottom:0}.lin:hover{background:var(--s2)}
+.lin .pill{justify-self:start}
+@media (max-width:700px){.lin{grid-template-columns:16px 1fr}.lin>:nth-child(n+3){grid-column:2}}
+</style></head>
+<body data-pagina="excecoes">
+<nav data-menu></nav>
+<main><div data-tela></div></main>
+<script src="comum.js"></script>
+<script src="excecoes-comum.js"></script>
+<script>
+const GRUPOS = [
+  ['urgente', 'Vencidas ou vencendo hoje', e => e.dias <= 0],
+  ['logo', 'Vencem em até 14 dias', e => e.dias > 0 && e.dias <= 14],
+  ['depois', 'Com folga', e => e.dias > 14],
+];
+function render() {
+  const l = visiveis();
+  return `${filtros()}<div data-peca="B1">${GRUPOS.map(([k, nome, cabe]) => {
+    const g = l.filter(cabe); if (!g.length) return '';
+    const ids = marcaveis(g).map(e => e.id), n = ids.filter(i => S.sel.has(i)).length;
+    /* ações só no grupo que tem seleção; a seleção de outro grupo entra junto */
+    return `<section class="gr ${k === 'urgente' ? 'urg' : ''}"><header>
+      <input type="checkbox" data-grupo="${ids.join(' ')}" aria-label="Selecionar o grupo ${nome}"><h2>${nome}</h2><span class="n">${g.length}</span>
+      <span class="dir">${n ? `<span class="sub2">${plural(selecionadas().length, 'selecionada', 'selecionadas')}</span>${botoesLote()}` : ''}</span></header>
+      ${g.map(e => `<div class="lin">${caixa(e)}${sev(e.s)}<div><div class="tit">${e.t}</div><div class="sub2"><span class="mono">${e.id}</span> · ${e.app} · ${e.f} · ${e.amb}</div></div>${quando(e)}</div>`).join('')}
+    </section>`;
+  }).join('') || '<div class="vazio">Nenhuma exceção com esses filtros</div>'}</div>`;
+}
+iniciar('b');
+</script>
+</body></html>

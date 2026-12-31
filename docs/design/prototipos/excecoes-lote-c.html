@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Exceções em lote, proposta C (lista e decisão lado a lado)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* C: seleção à esquerda, motivo e validade sempre à vista à direita, sem gaveta */
+.duas{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:18px;align-items:start}
+.lista{border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden}
+.topo-l{display:flex;gap:12px;align-items:center;padding:10px 16px;background:var(--s2);border-bottom:1px solid var(--ln);font-size:13px}
+.lin{display:flex;gap:14px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--ln);font-size:13px}
+.lin:last-child{border-bottom:0}.lin:hover{background:var(--s2)}
+.lin>div{flex:1;min-width:0}
+.lin.marcada{background:var(--blue-bg)}
+.lado{position:sticky;top:16px;border:1px solid var(--ln);border-radius:12px;background:var(--s1);padding:18px 20px}
+.lado h2{font-size:15px;margin-bottom:4px}
+.seg{display:flex;gap:6px;margin-top:12px}
+.lado .pe-l{display:flex;justify-content:flex-end;margin-top:16px}
+@media (max-width:1100px){.duas{grid-template-columns:1fr}.lado{position:static}}
+</style></head>
+<body data-pagina="excecoes">
+<nav data-menu></nav>
+<main><div data-tela></div></main>
+<script src="comum.js"></script>
+<script src="excecoes-comum.js"></script>
+<script>
+let modo = 'renovar';
+function render() {
+  const l = visiveis().slice().sort((a, b) => a.dias - b.dias), n = selecionadas().length;
+  setTimeout(() => {
+    $$('[data-modo]').forEach(b => b.onclick = () => { modo = b.dataset.modo; desenha(); });
+    if (n) ligarCampos($('.lado'), modo);
+  });
+  return `${filtros()}<div class="duas"><div class="lista" data-peca="C1">
+    <div class="topo-l"><input type="checkbox" data-grupo="${marcaveis(l).map(e => e.id).join(' ')}" aria-label="Selecionar todas"><span>${plural(n, 'selecionada', 'selecionadas')} de ${marcaveis(l).length}</span></div>
+    ${l.map(e => `<div class="lin ${S.sel.has(e.id) && !trava(e) ? 'marcada' : ''}">${caixa(e)}<div><div class="tit">${e.t}</div><div class="sub2"><span class="mono">${e.id}</span> · ${e.app} · ${e.f} · ${e.amb}</div></div>${sev(e.s)}${quando(e)}</div>`).join('') || '<div class="vazio">Nenhuma exceção com esses filtros</div>'}
+    </div>
+    <aside class="lado" data-peca="C2">
+      <h2>${n ? plural(n, 'Exceção selecionada', 'Exceções selecionadas') : 'Nada selecionado'}</h2>
+      ${n ? `<div class="seg" role="group" aria-label="O que fazer"><button class="f ${modo === 'renovar' ? 'on' : ''}" data-modo="renovar">Renovar</button><button class="f ${modo === 'revogar' ? 'on' : ''}" data-modo="revogar">Revogar</button></div>
+        ${campos(modo)}<div class="pe-l"><button class="btn ${modo === 'revogar' ? 'd' : 'p'}" data-ok>${modo === 'renovar' ? 'Pedir renovação de ' + n : 'Revogar ' + n}</button></div>`
+      : '<p class="txt">Marque as linhas à esquerda. O cadeado diz por que uma Exceção não entra no lote.</p>'}
+    </aside></div>`;
+}
+iniciar('c');
+</script>
+</body></html>

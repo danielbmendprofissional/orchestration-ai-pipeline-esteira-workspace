@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Exceções em lote, proposta A (caixas na lista)</title>
+<link rel="stylesheet" href="base.css">
+<style>
+/* A: a lista de sempre ganha caixa ou cadeado; a barra de ações aparece no rodapé quando há seleção */
+.lista{border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden}
+.lin{display:grid;grid-template-columns:16px minmax(220px,1.6fr) minmax(110px,.8fr) 84px 130px 150px;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--ln);font-size:13px}
+.lin:last-child{border-bottom:0}.lin:hover{background:var(--s2)}
+.lin.marcada{background:var(--blue-bg)}
+.lin.cab{height:38px;padding-top:0;padding-bottom:0;background:var(--s2);color:var(--di);font-size:12px}
+.lin .pill{justify-self:start}
+.fixo{position:sticky;bottom:16px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border:1px solid var(--ln2);border-radius:12px;background:var(--s2);box-shadow:0 18px 40px #000c}
+.fixo b{margin-right:auto}
+@media (max-width:900px){.lin{grid-template-columns:16px 1fr}.lin>:nth-child(n+3){grid-column:2}.lin.cab>:nth-child(n+3){display:none}}
+</style></head>
+<body data-pagina="excecoes">
+<nav data-menu></nav>
+<main><div data-tela></div></main>
+<script src="comum.js"></script>
+<script src="excecoes-comum.js"></script>
+<script>
+function render() {
+  const l = visiveis(), n = selecionadas().length;
+  return `${filtros()}<div class="lista" data-peca="A1">
+    <div class="lin cab"><input type="checkbox" data-grupo="${marcaveis(l).map(e => e.id).join(' ')}" aria-label="Selecionar todas as ${marcaveis(l).length} que podem"><span>Achado</span><span>Aplicação</span><span>Severidade</span><span>Vale em</span><span>Validade</span></div>
+    ${l.map(e => `<div class="lin ${S.sel.has(e.id) && !trava(e) ? 'marcada' : ''}">${caixa(e)}
+      <div><div class="tit">${e.t}</div><div class="sub2"><span class="mono">${e.id}</span> · ${e.f}</div></div>
+      <span>${e.app}</span>${sev(e.s)}<span class="sub2">${e.amb}</span>${quando(e)}</div>`).join('') || '<div class="vazio">Nenhuma exceção com esses filtros</div>'}
+  </div>
+  ${n ? `<div class="fixo" data-peca="A2"><b>${plural(n, 'selecionada', 'selecionadas')}</b>${botoesLote()}</div>` : ''}`;
+}
+iniciar('a');
+</script>
+</body></html>

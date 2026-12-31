@@ -108,3 +108,10 @@ Todo teste leva a marca `E1b` (formato por stack em `docs/agents/orchestration.m
 - **Front** (Vitest): serviço de estado com signals, recarga única por rajada, 30 s em `consulta` (17, 18); componentes da faixa e do painel por estado (16); escape do texto, ausência de botões, link da auditoria só com X1 (19).
 - **E2E + axe** (Playwright, preview estático, rota `/entregas/<id>`): um cenário por estado, evento de desenvolvimento muda a Etapa, sem violação de acessibilidade (16, 17).
 - **Segurança:** o `security` roda sobre a fatia inteira (`risco: alto`), com foco em 404 uniforme (enumeração), escape do texto da pipeline e em não regredir o `esteira-abrir`.
+
+## Link da aplicação publicada (31/12/2026)
+
+- No painel da Etapa que já publicou aparece **Abrir a aplicação** (QA e HML a partir de "aguardando aprovação"; produção só com a Etapa concluída). Front e API respondem no mesmo endereço.
+- A API monta o endereço da configuração `Entrega:UrlDoAmbiente`, no formato do `Review:UrlModelo`, com `{dominio}`, `{app}` e `{ambiente}` (`qa`, `hml`, `production`), e devolve em `etapas[].linkDaAplicacao`. Sem a configuração, ou com um modelo que não seja `https`, o campo não vem.
+- Chave de configuração nova: `Entrega:UrlDoAmbiente`.
+

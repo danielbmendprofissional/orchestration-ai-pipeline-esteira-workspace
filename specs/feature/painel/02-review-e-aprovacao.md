@@ -108,6 +108,10 @@ Todo teste leva a marca `P2` (`docs/agents/orchestration.md`, "Marca da fatia no
 - [ ] `docs/design/prototipos/`: acrescentar os diálogos de Aprovar e Reprovar ao `prototipo-painel-fatias.html` (ou registrar no README que o desenho deles nasce no `ui`, com o humano validando na MR).
 - [ ] `esteira-frontend/docs/PENDENCIAS.md`: a pendência do build `preview` ("quando a P2 ligar o preview") passa a apontar para a P2b.
 
-## Atualização de 2026-12-30: validade do preview
+## Preview na tela Reviews (31/12/2026)
 
-- O preview vale 7 dias. Na tela Reviews dá para **Prorrogar** (30, 90, 180 ou 365 dias): `POST /api/v1/aplicacoes/{id}/fatias/{codigo}/preview/prorrogar` `{ dias }`, de 1 a 365, para quem pode abrir review. Aprovar ou reprovar continua apagando o preview.
+- Cada Fatia em revisão é um cartão: no alto o código, o título e a decisão (Reprovar, Aprovar); embaixo, lado a lado, o **Código** (MRs e CI) e o **Preview**.
+- Estados do preview: **Sem preview** (Pedir preview), **Montando o preview**, **Preview no ar** (Abrir preview, Prorrogar…, Apagar preview) e **O preview falhou** (Tentar de novo). Com pipeline, o link "Pipeline do preview" acompanha.
+- O preview vale 7 dias. **Prorrogar** (1 semana, 30 dias, 90 dias ou 1 ano, contados de hoje): `POST /api/v1/aplicacoes/{id}/fatias/{codigo}/preview/prorrogar` `{ dias }`, de 1 a 365.
+- **Apagar** pede confirmação: `POST /api/v1/aplicacoes/{id}/fatias/{codigo}/preview/apagar`. Dispara o `preview-destroy` do template e o pedido de `abrir-review` confirmado vira `cancelada` (código `preview.apagado`), então a Fatia volta a "Sem preview" e dá para pedir de novo. A MR continua aberta. Com o preview ainda subindo, a API recusa (409).
+- Prorrogar e apagar pedem o mesmo papel de abrir review. Aprovar ou reprovar continua apagando o preview.
