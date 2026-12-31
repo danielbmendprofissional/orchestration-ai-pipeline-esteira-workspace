@@ -1,85 +1,25 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esteira — Entrega, proposta C (quadro dos ambientes)</title>
-<link rel="stylesheet" href="base.css">
-<style>
-/* C: o que está no ar em cada Ambiente, com o link; a decisão fica no Ambiente que a espera; detalhe na gaveta */
-.aviso-c{display:flex;gap:10px;align-items:center;margin-bottom:14px;font-size:14px}
-.aviso-c .i{width:20px;height:20px}
-.aviso-c.run .i{color:var(--run-tx)}.aviso-c.bad .i{color:var(--bad-tx)}.aviso-c.ok .i{color:var(--ok-tx)}
-.aviso-c p{color:var(--mu);font-size:13px}
-.ambs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
-.col{border:1px solid var(--ln);border-radius:12px;background:var(--s1);display:flex;flex-direction:column;min-width:0}
-.col.vez{border-color:var(--run-ln)}.col.ruim{border-color:var(--bad-ln)}
-.col>header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--ln);background:var(--s2);border-radius:12px 12px 0 0}
-.col>header h2{font-size:15px}
-.srv{padding:12px 16px;border-bottom:1px solid var(--ln);display:grid;gap:6px;font-size:13px}
-.srv .l1{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;font-weight:600}
-.srv .lk{overflow-wrap:anywhere}
-.srv small{color:var(--di)}
-.srv .mais{justify-self:start;background:none;border:0;padding:0;color:var(--mu);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
-.col footer{margin-top:auto;padding:12px 16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
-.col footer:empty{display:none}
-.tab-l{border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow-x:auto}
-.tab-l td{white-space:normal;vertical-align:top}
-.tab-l tr.fora td{color:var(--di)}
-.tab-l .lig{display:grid;gap:4px;justify-items:start}
-.tab-l .criado{margin:0}
-.barra-l{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:14px}
-@media (max-width:1100px){.ambs{grid-template-columns:1fr}}
-</style></head>
-<body data-pagina="entregas">
-<nav data-menu></nav>
-<main><div data-tela></div></main>
-<script src="comum.js"></script>
-<script src="entrega-comum.js"></script>
+<html lang="pt-BR" class="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrega · Proposta C</title>
+<link rel="stylesheet" href="entrega-real.css"><link rel="stylesheet" href="entrega-baixo.css"></head>
+<body>
+<main class="so-baixo"><nav class="demo" aria-label="Protótipo"></nav><est-entrega-page><div id="abaixo"></div></est-entrega-page></main>
+<script src="entrega-real.js"></script><script src="entrega-comum.js"></script>
 <script>
-function coluna(a) {
-  const [onde] = cen().onde, n = proximo(), aqui = onde === a;
-  const ruim = Object.keys(PROJ).some(p => ['bloq', 'falha', 'volta'].includes(cen().f[p][a]));
-  const vez = Object.keys(PROJ).some(p => cen().f[p][a] === 'aprovar');
-  /* decisão do cenário "gitlab" é do QA do front */
-  const temAcao = a === (S.cen === 'gitlab' ? 'qa' : onde);
-  return `<section class="col ${ruim ? 'ruim' : vez ? 'vez' : ''}">
-    <header><h2>${AMB[a]}</h2>${vez ? pill('run', 'wait', 'sua vez') : ruim ? pill('bad', 'fail', 'parado') : aqui ? pill('run', 'run', 'em andamento') : ''}</header>
-    ${Object.entries(PROJ).map(([p, P]) => `<div class="srv">
-      <div class="l1"><span>${P.nome}</span>${st(cen().f[p][a])}</div>
-      ${noAr(p, a) ? abrirApp(a, p) : '<small>nada publicado aqui</small>'}
-      <small class="mono">${a === 'prd' ? (emProducao(p) ? 'no ar: ' + P.para : 'no ar: ' + P.de) : 'sha ' + P.sha}</small>
-      <button class="mais" data-ev="${a}:${p}">ver resultados</button></div>`).join('')}
-    <footer>${temAcao ? (n.auto ? autoaprovacao() : '') + n.acoes.filter(x => !['excluir', 'liberar'].includes(x.id)).map(x => botao(x, 'sm')).join('') : ''}</footer></section>`;
-}
-
-function tabela() {
-  const escolhe = S.cen === 'liberar';
-  const cel = (f, p) => {
-    if (!f.p.includes(p)) return '<small>não muda</small>';
-    const marc = (S.marcadas[f.c] || []).includes(p);
-    if (escolhe) return `<label class="marca"><input type="checkbox" data-marcar="${f.c}:${p}" ${marc ? 'checked' : ''}>liberar</label>`;
-    if (!cen().lib) return stat('none', 'none', 'Flag desligado');
-    return `<span class="lig">${stat(...FLAG[flagDe(f, p)])}${['ligado', 'ligando'].includes(flagDe(f, p)) ? gitlab('pipeline') : ''}</span>`;
-  };
-  return `<div class="tab-l" data-peca="C3"><table><thead><tr><th>Fatia</th><th>O que o cliente ganha</th><th>${PROJ.api.nome}</th><th>${PROJ.front.nome}</th><th><span class="sr-only">Ações</span></th></tr></thead><tbody>
-    ${FATIAS.map(f => excluida(f)
-      ? `<tr class="fora"><td class="mono">${f.c}</td><td colspan="4"><p style="margin-bottom:8px">${ic('trash')} <b>${f.t}</b> foi excluída por Daniel.</p>${oQueCriou(f)}</td></tr>`
-      : `<tr><td><span class="mono">${f.c}</span></td><td><b>${f.t}</b><div style="color:var(--mu)">${f.nota}</div></td><td>${cel(f, 'api')}</td><td>${cel(f, 'front')}</td>
-        <td><span class="ambiente" style="justify-content:flex-end"><button class="btn g sm" data-acao="nota" data-cod="${f.c}">Detalhes</button>
-        ${escolhe ? `<button class="btn d sm" data-acao="excluir" data-cod="${f.c}" ${pode('negocio') ? '' : `disabled title="${SO.negocio}"`}>${ic('trash')}Excluir</button>` : ''}
-        ${f.p.some(p => flagDe(f, p) === 'ligado') ? `<button class="btn d sm" data-acao="desligar" data-cod="${f.c}">Desligar</button>` : ''}</span></td></tr>`).join('')}
-  </tbody></table></div>`;
-}
-
-function render() {
-  const n = proximo();
-  setTimeout(() => $$('[data-ev]').forEach(b => b.onclick = () => {
-    const [a, p] = b.dataset.ev.split(':');
-    gaveta(`${AMB[a]} · ${PROJ[p].nome}`, evidencia(a, p), `<button class="btn g" data-fecha>Fechar</button>`);
-    $$('[data-gv] [data-fecha]').forEach(x => x.onclick = fecharGaveta); ligar();
-  }));
-  return `<div class="aviso-c ${n.tom}" role="status" data-peca="C1">${ic(n.icone, n.icone === 'run' ? 'spin' : '')}<div><b>${n.titulo}</b><p>${n.texto}</p></div></div>
-    <div class="ambs" data-peca="C2">${['qa', 'hml', 'prd'].map(coluna).join('')}</div>
-    <div class="sub">${ic('layers')}Fatias e o que o cliente vê</div>${tabela()}
-    ${S.cen === 'liberar' ? `<div class="barra-l" data-peca="C4">${n.acoes.filter(x => x.id !== 'excluir').map(x => botao(x)).join('')}</div>` : ''}`;
+// C: um menu por assunto, com API e front lado a lado. Clicar numa Etapa só escolhe o ambiente mostrado.
+function render({ tipo }) {
+  const env = ENV[tipo] ? tipo : (ST.env ?? 'prd');
+  if (ENV[tipo]) ST.env = tipo;
+  const ambientes = () => `<div class="ph"><h3>${ENV[env]} ${pillEtapa(env)}</h3><span class="mu">clique em outra Etapa para trocar de ambiente</span></div>`;
+  const seg = () => ambientes() + (estadoDaEtapa(env) === 'nao' ? '<p class="txt">Esta etapa ainda não começou.</p>'
+    : `${quadrados('data-aba="assunto:analises"')}<dl class="resumo-curto"><dt>Gate</dt><dd>Liberado · 31/12 09:40</dd><dt>Decisão</dt><dd>${decisao(env)}</dd></dl>
+      <div class="pe-acao">${estadoDaEtapa(env) === 'espera' ? acoesDaEtapa(env, 0) : ''}</div>`);
+  const linksDe = () => ambientes() + tabela(['Projeto', 'Versão', 'Deploy', 'Abrir'], PROJ.map(p => [p.n, `<span class="mono">${p.v}</span>`,
+    estadoDaEtapa(env) === 'nao' ? '<span class="mu">ainda não</span>' : pill('ok', 'ok', 'Concluído'), `<div class="ph-dir" style="justify-content:flex-end">${links(env)}</div>`]));
+  const prod = () => flags() + (ST.cenario === 'hml' ? '' : `<div class="pe-acao">${acoesDaEtapa('prd', 0)}${acoesDaEtapa('prd', 1)}</div>`);
+  const lib = () => `${fatias()}<h4 class="proj-h" style="margin-top:18px">Ordem</h4>${ordem()}<h4 class="proj-h" style="margin-top:18px">Notas de entrega</h4>${notas()}`;
+  const lista = [['seg', 'Segurança', seg], ['analises', 'Análises', () => ambientes() + listaDeAnalises()], ['links', 'Aplicação e pipeline', linksDe], ['prod', 'Produção', prod], ['lib', 'Liberação', lib], ['abre', 'Abertura', abertura]];
+  return `<div class="assuntos">${abas('assunto', lista)}</div>`;
 }
 iniciar('c');
 </script>

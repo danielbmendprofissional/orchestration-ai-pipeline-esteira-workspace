@@ -1,113 +1,31 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esteira — Entrega, proposta B (passo a passo)</title>
-<link rel="stylesheet" href="base.css">
-<style>
-/* B: os passos em ordem à esquerda, um passo aberto à direita, ações presas no rodapé dele */
-.passos{display:grid;grid-template-columns:300px minmax(0,1fr);gap:18px;align-items:start}
-.lista-p{list-style:none;padding:0;border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden;position:sticky;top:16px}
-.lista-p li{border-bottom:1px solid var(--ln)}.lista-p li:last-child{border-bottom:0}
-.passo{display:grid;grid-template-columns:22px minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:0;background:none;color:inherit;padding:12px 16px}
-.passo:hover{background:var(--s2)}
-.passo.sel{background:var(--s3)}
-.passo>.i{grid-row:span 2;width:20px;height:20px;margin-top:1px}
-.passo.ok>.i{color:var(--ok-tx)}.passo.run>.i{color:var(--run-tx)}.passo.bad>.i{color:var(--bad-tx)}.passo.none>.i{color:var(--di)}
-.passo b{font-size:14px}
-.passo small{color:var(--mu);font-size:12.5px}
-.passo.none b{color:var(--mu);font-weight:500}
-.grupo-p{padding:8px 16px;background:var(--s2);color:var(--mu);font-size:12px;font-weight:600}
-.folha{border:1px solid var(--ln);border-radius:12px;background:var(--s1);min-width:0}
-.folha>header{padding:18px 20px;border-bottom:1px solid var(--ln)}
-.folha>header h2{font-size:19px;letter-spacing:-.01em;text-wrap:balance}
-.folha>header p{color:var(--tx2);font-size:13px;margin-top:4px;max-width:72ch}
-.folha .corpo{padding:18px 20px;display:grid;gap:18px}
-.folha .rodape-a{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center;padding:14px 20px;border-top:1px solid var(--ln);background:var(--s1);border-radius:0 0 12px 12px}
-.pj-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600;margin-bottom:8px}
-.pj-h .dir{margin-left:auto}
-.quem{border:1px solid var(--ln);border-radius:10px;overflow:hidden}
-.q-l{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px 12px;align-items:start;padding:14px 16px;border-bottom:1px solid var(--ln)}
-.q-l:last-child{border-bottom:0}
-.q-l p{color:var(--tx2);font-size:13px}
-.q-l .op{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px}
-.q-l .op .marca{padding:0}
-.q-l .criado{grid-column:2/-1}
-@media (max-width:1100px){.passos{grid-template-columns:1fr}.lista-p{position:static}}
-@media (max-width:760px){.q-l{grid-template-columns:24px 1fr}.folha .rodape-a .btn{flex:1;justify-content:center;min-height:48px}}
-</style></head>
-<body data-pagina="entregas">
-<nav data-menu></nav>
-<main><div data-tela></div></main>
-<script src="comum.js"></script>
-<script src="entrega-comum.js"></script>
+<html lang="pt-BR" class="dark">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Entrega · Proposta B</title>
+<link rel="stylesheet" href="entrega-real.css"><link rel="stylesheet" href="entrega-baixo.css"></head>
+<body>
+<main class="so-baixo"><nav class="demo" aria-label="Protótipo"></nav><est-entrega-page><div id="abaixo"></div></est-entrega-page></main>
+<script src="entrega-real.js"></script><script src="entrega-comum.js"></script>
 <script>
-let sel = null, ultimo = null;
-const PASSOS = ['qa', 'hml', 'prd'];
-
-function resumo(a) {
-  const es = Object.keys(PROJ).map(p => cen().f[p][a]);
-  const tom = es.some(e => ['bloq', 'falha', 'volta'].includes(e)) ? 'bad' : es.every(e => e === 'ok') ? 'ok' : es.some(e => ['aprovar', 'exec'].includes(e)) ? 'run' : 'none';
-  const icone = { bad: 'fail', ok: 'ok', run: es.includes('aprovar') ? 'wait' : 'run', none: 'none' }[tom];
-  const texto = Object.entries(PROJ).map(([p]) => `${p === 'api' ? 'API' : 'Front'}: ${E[cen().f[p][a]][2].toLowerCase()}`).join(' · ');
-  return { tom, icone, texto };
-}
-function resumoLib() {
-  if (!cen().lib) return { tom: 'none', icone: 'none', texto: 'depois da produção' };
-  if (cen().fim) return { tom: 'ok', icone: 'ok', texto: 'concluída' };
-  if (cen().gitlab) return { tom: 'run', icone: 'run', texto: 'ligando os flags' };
-  return { tom: 'run', icone: 'wait', texto: 'escolher o que liberar' };
-}
-
-function lista() {
-  const item = (k, nome, r) => `<li><button class="passo ${r.tom} ${sel === k ? 'sel' : ''}" data-passo="${k}" aria-current="${sel === k}">${ic(r.icone, r.icone === 'run' ? 'spin' : '')}<b>${nome}</b><small>${r.texto}</small></button></li>`;
-  return `<ol class="lista-p" data-peca="B1">
-    ${item('aber', 'Abertura', { tom: 'ok', icone: 'ok', texto: 'Daniel · 3 Fatias' })}
-    ${PASSOS.map(a => item(a, AMB[a], resumo(a))).join('')}
-    ${item('lib', 'Liberação', resumoLib())}</ol>`;
-}
-
-function liberacao() {
-  const escolhe = S.cen === 'liberar';
-  return `<div class="quem">${FATIAS.map(f => {
-    if (excluida(f)) return `<div class="q-l">${ic('trash')}<div><b><span class="mono">${f.c}</span> ${f.t}</b><p>Excluída por Daniel. O cliente nunca vai ver.</p></div><span></span>${oQueCriou(f)}</div>`;
-    const marc = S.marcadas[f.c] || [];
-    const ligada = f.p.some(p => flagDe(f, p) === 'ligado');
-    return `<div class="q-l">
-      ${escolhe ? `<input type="checkbox" data-marcar="${f.c}:*" ${marc.length ? 'checked' : ''} aria-label="Liberar ${f.c}">` : ic(ligada ? 'ok' : 'none')}
-      <div><b><span class="mono">${f.c}</span> ${f.t}</b><p>${f.nota}</p>
-        <div class="op">${f.p.map(p => escolhe
-          ? `<label class="marca"><input type="checkbox" data-marcar="${f.c}:${p}" ${marc.includes(p) ? 'checked' : ''}>${PROJ[p].nome}</label>`
-          : `<span class="ambiente">${PROJ[p].nome}: ${stat(...FLAG[flagDe(f, p)])}${flagDe(f, p) === 'ligado' ? abrirApp('prd', p, 'ver') : ''}</span>`).join('')}</div></div>
-      <span class="ambiente"><button class="btn g sm" data-acao="nota" data-cod="${f.c}">Detalhes</button>
-        ${escolhe ? `<button class="btn d sm" data-acao="excluir" data-cod="${f.c}" ${pode('negocio') ? '' : `disabled title="${SO.negocio}"`}>${ic('trash')}Excluir</button>` : ''}
-        ${ligada ? `<button class="btn d sm" data-acao="desligar" data-cod="${f.c}">Desligar</button>` : ''}</span></div>`;
-  }).join('')}</div>`;
-}
-
-function folha() {
-  const n = proximo(), [amb] = cen().onde, agoraAqui = sel === amb;
-  let titulo, texto, corpo;
-  if (agoraAqui) { titulo = n.titulo; texto = n.texto; }
-  if (sel === 'aber') {
-    titulo ??= 'Abertura'; texto ??= 'Daniel abriu a Entrega com 3 Fatias prontas. A API publica antes do front.';
-    corpo = `<div class="quem">${FATIAS.map(f => `<div class="q-l">${ic('layers')}<div><b><span class="mono">${f.c}</span> ${f.t}</b><p>${f.p.map(p => PROJ[p].nome).join(' e ')}</p></div><button class="btn g sm" data-acao="nota" data-cod="${f.c}">Detalhes</button></div>`).join('')}</div>`;
-  } else if (sel === 'lib') {
-    titulo ??= 'Liberação'; texto ??= cen().lib ? 'O que cada Fatia mostra ao cliente.' : 'Só começa quando a produção for confirmada.';
-    corpo = cen().lib ? liberacao() : '';
-  } else {
-    titulo ??= AMB[sel]; texto ??= 'O mesmo Artefato percorre QA, HML e Produção.';
-    corpo = Object.entries(PROJ).map(([p, P]) => `<div data-peca="B3"><div class="pj-h">${ic(P.ico)}${P.nome}${st(cen().f[p][sel])}
-      <span class="dir">${noAr(p, sel) ? abrirApp(sel, p, 'Abrir a aplicação') : ''}</span></div>${evidencia(sel, p)}</div>`).join('');
+// B: sem abas. O painel mostra só o resumo; cada linha abre o detalhe numa gaveta.
+const linha = (chave, rotulo, valor) => `<button type="button" class="linha-b" data-abre="${chave}"><span>${rotulo}</span><span>${valor}</span>${ic('chevr')}</button>`;
+const DETALHES = { analises: ['Análises', listaDeAnalises], deploy: ['Deploy', () => deploys(ST.alvo.tipo)], flags: ['Flags em produção', flags], notas: ['Notas de entrega', notas], fatias: ['Fatias', fatias], ordem: ['Ordem da Liberação', ordem] };
+function render({ tipo, p }) {
+  if (tipo === 'abertura') return abertura();
+  if (tipo === 'liberacao') {
+    const n = ST.cenario === 'concluida' ? '1 liberada' : ST.cenario === 'liberar' ? '1 aguardando' : 'abre depois da produção';
+    return `<section class="panel"><div class="ph"><h3>Liberação</h3></div><div class="linhas" style="margin-top:0">
+      ${linha('fatias', 'Fatias', `<span class="mono">B5</span> · ${n}`)}${linha('notas', 'Notas de entrega', 'apresentacao-api 1.4.0 · apresentacao-frontend 1.2.0')}${linha('ordem', 'Ordem', 'API e depois front')}</div></section>`;
   }
-  const acoes = agoraAqui ? `${n.auto ? autoaprovacao() : ''}${n.acoes.filter(a => a.id !== 'excluir').map(a => botao(a)).join('')}` : `<button class="btn g" data-ir="${amb}">Ir para o passo atual ${ic('chev')}</button>`;
-  return `<section class="folha" data-peca="B2" aria-live="polite"><header><h2>${titulo}</h2><p>${texto}</p></header>
-    ${corpo ? `<div class="corpo">${corpo}</div>` : ''}${acoes ? `<div class="rodape-a" data-peca="B4">${acoes}</div>` : ''}</section>`;
+  if (estadoDaEtapa(tipo) === 'nao') return `<section class="panel">${cabEtapa(tipo, p)}<p class="txt">Esta etapa ainda não começou.</p></section>`;
+  return `<section class="panel">${cabEtapa(tipo, p)}${quadrados('data-abre="analises"')}<div class="linhas">
+    ${linha('analises', 'Análises', `${ANALISES.length} de ${ANALISES.length} sem bloqueio · gate liberado`)}
+    ${linha('deploy', 'Deploy', 'Concluído em 1 destino')}
+    ${tipo === 'prd' ? linha('flags', 'Flags em produção', flagLigado() ? 'B5 ligado' : 'B5 desligado') : ''}
+    ${tipo === 'hml' ? linha('notas', 'Notas de entrega', `${PROJ[p].n} ${PROJ[p].v}`) : ''}
+    </div><dl class="resumo-curto"><dt>Decisão</dt><dd>${decisao(tipo)}</dd></dl><div class="pe-acao">${acoesDaEtapa(tipo, p)}</div></section>`;
 }
-
-function render() {
-  if (ultimo !== S.cen) { sel = cen().onde[0]; ultimo = S.cen; }
-  setTimeout(() => $$('[data-passo],[data-ir]').forEach(b => b.onclick = () => { sel = b.dataset.passo || b.dataset.ir; desenha(); }));
-  return `<div class="passos">${lista()}${folha()}</div>`;
-}
+const ligarBase = ligar;
+ligar = raiz => { ligarBase(raiz); $$('[data-abre]', raiz).forEach(b => b.onclick = () => gaveta(DETALHES[b.dataset.abre][0], DETALHES[b.dataset.abre][1]())); };
 iniciar('b');
 </script>
 </body></html>

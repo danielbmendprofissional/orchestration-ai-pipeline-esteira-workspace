@@ -1,18 +1,19 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Esteira — Exceções em lote, proposta A (caixas na lista)</title>
+<title>Esteira — Exceções em lote, proposta A (cadeado)</title>
 <link rel="stylesheet" href="base.css">
 <style>
-/* A: a lista de sempre ganha caixa ou cadeado; a barra de ações aparece no rodapé quando há seleção */
+/* A: lista só de leitura; o cadeado no alto abre a coluna de caixas e a barra de ações */
 .lista{border:1px solid var(--ln);border-radius:12px;background:var(--s1);overflow:hidden}
 .lin{display:grid;grid-template-columns:16px minmax(220px,1.6fr) minmax(110px,.8fr) 84px 130px 150px;gap:16px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--ln);font-size:13px}
+.lista:not(.aberta) .lin{grid-template-columns:minmax(220px,1.6fr) minmax(110px,.8fr) 84px 130px 150px}
 .lin:last-child{border-bottom:0}.lin:hover{background:var(--s2)}
 .lin.marcada{background:var(--blue-bg)}
 .lin.cab{height:38px;padding-top:0;padding-bottom:0;background:var(--s2);color:var(--di);font-size:12px}
 .lin .pill{justify-self:start}
 .fixo{position:sticky;bottom:16px;display:flex;gap:10px;align-items:center;justify-content:flex-end;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border:1px solid var(--ln2);border-radius:12px;background:var(--s2);box-shadow:0 18px 40px #000c}
 .fixo b{margin-right:auto}
-@media (max-width:900px){.lin{grid-template-columns:16px 1fr}.lin>:nth-child(n+3){grid-column:2}.lin.cab>:nth-child(n+3){display:none}}
+@media (max-width:900px){.lista:not(.aberta) .lin{grid-template-columns:1fr}.lista:not(.aberta) .lin>*{grid-column:1}.lin{grid-template-columns:16px 1fr}.lin>:nth-child(n+3){grid-column:2}.lin.cab>:nth-child(n+3){display:none}}
 </style></head>
 <body data-pagina="excecoes">
 <nav data-menu></nav>
@@ -20,16 +21,55 @@
 <script src="comum.js"></script>
 <script src="excecoes-comum.js"></script>
 <script>
+let aberto = false;
 function render() {
-  const l = visiveis(), n = selecionadas().length;
-  return `${filtros()}<div class="lista" data-peca="A1">
-    <div class="lin cab"><input type="checkbox" data-grupo="${marcaveis(l).map(e => e.id).join(' ')}" aria-label="Selecionar todas as ${marcaveis(l).length} que podem"><span>Achado</span><span>Aplicação</span><span>Severidade</span><span>Vale em</span><span>Validade</span></div>
-    ${l.map(e => `<div class="lin ${S.sel.has(e.id) && !trava(e) ? 'marcada' : ''}">${caixa(e)}
+  const l = visiveis(), semPapel = S.quem === 'membro';
+  if (semPapel) aberto = false;
+  if (!aberto) S.sel.clear();
+  const n = selecionadas().length;
+  const caixaA = e => !aberto ? '' : trava(e)
+    ? `<input type="checkbox" disabled title="${trava(e)}" aria-label="${e.id}: ${trava(e)}">`
+    : caixa(e);
+  return `<div style="display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap">${filtros()}
+    <button type="button" class="btn g" data-cadeado data-peca="A0" aria-pressed="${aberto}" ${semPapel ? 'disabled title="Só o Aprovador técnico ou o MOR editam Exceções"' : `title="${aberto ? 'Fechar a edição' : 'Abrir a edição'}"`}>${ic(aberto ? 'unlock' : 'lock')}${aberto ? 'Travar' : 'Destravar'}</button></div>
+  <div class="lista ${aberto ? 'aberta' : ''}" data-peca="A1">
+    <div class="lin cab">${aberto ? `<input type="checkbox" data-grupo="${marcaveis(l).map(e => e.id).join(' ')}" title="Selecionar todas" aria-label="Selecionar todas">` : ''}<span>Achado</span><span>Aplicação</span><span>Severidade</span><span>Vale em</span><span>Validade</span></div>
+    ${l.map(e => `<div class="lin ${S.sel.has(e.id) && !trava(e) ? 'marcada' : ''}">${caixaA(e)}
       <div><div class="tit">${e.t}</div><div class="sub2"><span class="mono">${e.id}</span> · ${e.f}</div></div>
       <span>${e.app}</span>${sev(e.s)}<span class="sub2">${e.amb}</span>${quando(e)}</div>`).join('') || '<div class="vazio">Nenhuma exceção com esses filtros</div>'}
   </div>
-  ${n ? `<div class="fixo" data-peca="A2"><b>${plural(n, 'selecionada', 'selecionadas')}</b>${botoesLote()}</div>` : ''}`;
+  ${aberto ? `<div class="fixo" data-peca="A2"><b>${plural(n, 'selecionada', 'selecionadas')}</b><button class="btn d" data-excluir ${n ? '' : 'disabled title="Selecione ao menos uma"'}>${ic('x')}Excluir</button><button class="btn p" data-editar ${n ? '' : 'disabled title="Selecione ao menos uma"'}>Editar</button></div>` : ''}`;
 }
+const resumoSel = () => selecionadas().map(e => `<div class="res-l">${sev(e.s)}<div><div class="tit">${e.t}</div><div class="sub2"><span class="mono">${e.id}</span> · ${e.app} · ${e.amb}</div></div></div>`).join('');
+/* Editar: a gaveta lateral de sempre, escolhendo entre renovar e revogar */
+function abrirEditar(acao = 'renovar') {
+  gaveta(`Editar ${plural(selecionadas().length, 'Exceção', 'Exceções')}`,
+    `${resumoSel()}<fieldset style="border:0;padding:0;margin-top:14px;display:flex;gap:18px"><legend class="rt">O que fazer</legend>
+      <label><input type="radio" name="acao" value="renovar" ${acao === 'renovar' ? 'checked' : ''}> Renovar</label>
+      <label><input type="radio" name="acao" value="revogar" ${acao === 'revogar' ? 'checked' : ''}> Revogar</label></fieldset>${campos(acao)}`,
+    `<button class="btn g esq" data-fecha>Voltar</button><button class="btn ${acao === 'revogar' ? 'd' : 'p'}" data-ok>${acao === 'renovar' ? 'Pedir renovação' : 'Revogar'}</button>`);
+  ligarCampos($('[data-gv]'), acao);
+  $$('[data-gv] [name=acao]').forEach(r => r.onchange = () => { abrirEditar(r.value); $(`[data-gv] [value=${r.value}]`).focus(); });
+}
+function abrirExcluir() {
+  gaveta(`Excluir ${plural(selecionadas().length, 'Exceção', 'Exceções')}`,
+    `${resumoSel()}<label class="rt" for="mot">Motivo (vale para todas)</label><textarea id="mot" class="cp" data-motivo></textarea>
+     <p class="txt" style="margin-top:10px">${ic('alert')} Saem da lista e o achado volta a barrar o deploy. O registro continua na Auditoria. Não dá para desfazer.</p>`,
+    `<button class="btn g esq" data-fecha>Voltar</button><button class="btn d" data-ok disabled title="Escreva o motivo (mín. 20 caracteres)">Excluir</button>`);
+  const t = $('[data-gv] [data-motivo]'), b = $('[data-gv] [data-ok]');
+  t.oninput = () => { b.disabled = t.value.trim().length < 20; b.title = b.disabled ? 'Escreva o motivo (mín. 20 caracteres)' : ''; };
+  b.onclick = () => {
+    const fora = new Set(selecionadas().map(e => e.id));
+    EXC = EXC.filter(e => !fora.has(e.id)); S.sel.clear(); desenha();
+    gaveta(plural(fora.size, 'Exceção excluída', 'Exceções excluídas'), '<p class="txt">Protótipo: nada foi apagado de verdade.</p>', '<button class="btn p" data-fecha>Entendi</button>');
+  };
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-editar]')) abrirEditar();
+  if (e.target.closest('[data-excluir]')) abrirExcluir();
+});
+document.addEventListener('click', e => { if (e.target.closest('[data-cadeado]')) { aberto = !aberto; desenha(); $('[data-cadeado]').focus(); } });
+document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></symbol></svg>');
 iniciar('a');
 </script>
 </body></html>

@@ -32,7 +32,7 @@ Decisões (aprovadas pelo humano em 2026-12-26): API e tela agora, template e in
 
 ## Frontend
 
-Bloco "Backups antes de publicar" na tela da Entrega: nome, Projeto, versão (ou "sem versão") e data; texto dizendo que o restore é manual e feito pelo MOR. Estados: carregando, vazio, erro com "tentar de novo". Atualiza com o `entrega.atualizada` que a tela já trata. Serviço de preview com dados de exemplo.
+Nenhuma tela. O bloco "Backups antes de publicar" saiu da tela da Entrega em 31/12/2026, a pedido do dono do produto: o registro e a leitura (`GET /api/v1/entregas/{entregaId}/backups`) continuam na API, para o MOR consultar quando precisar de um restore.
 
 ## Infra
 
@@ -48,8 +48,8 @@ N/A (guarda e dump: ai-infra#3 e template-ci#6).
 6. Se a Entrega não existe ou a pessoa não tem acesso, a leitura deve responder `404 entrega.nao-encontrada`.
 7. Enquanto `Features:X4` está desligada, a leitura deve responder `404`.
 8. O contrato do `backup` deve estar em `docs/contrato-gate-e-resultado.md`.
-9. A tela da Entrega deve mostrar os backups (nome, Projeto, versão, data), sem ação de restore.
-10. Se não há backup, a tela deve mostrar o estado vazio; se a leitura falha, o erro com "tentar de novo".
+9. A tela da Entrega não mostra os backups (retirado em 31/12/2026).
+10. Sem backup, a API devolve a lista vazia.
 11. Enquanto `Features:X4` está desligada no front, o bloco não deve aparecer nem chamar a API.
 
 ## Testes
