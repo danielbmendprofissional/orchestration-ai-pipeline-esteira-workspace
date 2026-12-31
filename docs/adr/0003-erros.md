@@ -7,6 +7,7 @@ Status: Aceito · 2026-10-21 · Substitui o `{ message }` do `ExceptionMiddlewar
 - **Todo handler retorna `Result<T>`**; erro de negócio nunca é exception.
 - **Erro de negócio** (400/401/403/404/409/422/429/503): `{ "errors": [{ "code": "fluxo.etapa-nao-executando", "message": "...", "type": "Validation|NotFound|Conflict|Forbidden|Unauthorized|Failure|TooManyRequests|Unavailable" }] }`. `message` é texto pro usuário; `code` é estável e pode ser usado pelo front (ex.: destacar campo).
 - `Unavailable` → `503`: dependência externa fora do ar (ex.: `auth.provedor-indisponivel`, Keycloak sem resposta no refresh); a sessão e o cookie ficam intactos e o cliente pode tentar de novo. `gitlab.indisponivel` e afins seguem `Failure` (422) até uma fatia que mexa no GitLab.
+- **Texto que o banco não aceita** (caractere nulo): `400` `requisicao.caractere-invalido`, traduzido no handler global para valer em toda rota.
 - **Erro inesperado** (500): Problem Details RFC 9457 (`type`, `title`, `status`, `traceId`) via `IExceptionHandler` global. Nunca stacktrace, nunca detalhe técnico.
 - Validação (FluentValidation) vira `Result.Failure` com `type: Validation` no pipeline do MediatR, não mais `ValidationException`.
 
