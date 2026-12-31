@@ -16,7 +16,7 @@ Para ver: abra qualquer `prototipo-*.html` no navegador. Precisa de internet só
 | `prototipo-pedir-hotfix.html` | Pedir hotfix (D1) | Aplicação, Projeto, motivo e **quem executa** (o agente ou você). A Esteira cria a issue `Hotfix: <motivo>` nos dois casos. Mostra os próximos passos de cada caminho. |
 | `prototipo-aguardando.html` | Aguardando você | Decisões, Para corrigir, Para acompanhar. **Versão de celular** (abaixo de 760 px): folha de decisão com a evidência na frente. O link do e-mail (`#item=<id>`) abre essa folha. |
 | `prototipo-entregas.html` | Entregas | Lista paginada com as cinco etapas por Fluxo e os estados da ADR-0023, filtros Abertas, Concluídas e Canceladas, e painel com indicadores e gráficos. |
-| `prototipo-aplicacoes.html` | Aplicações | Lista e detalhe com abas Projetos, Ambientes e destinos, Documentação (uma por Projeto e ambiente; endereço padrão para API ou outro informado), Política de segurança (Review só avisa; QA, HML e produção bloqueiam), Pessoas e papéis. |
+| `prototipo-aplicacoes.html` | Aplicações | Lista e detalhe com abas Projetos, Ambientes e destinos, Documentação (uma por Projeto e ambiente; endereço padrão para API ou outro informado), Política de segurança (Review só avisa; QA, HML e produção bloqueiam), Pessoas e papéis, DAST (completo, superficial ou desligado por Projeto, com gaveta). |
 | `prototipo-excecoes.html` | Exceções | Lista por estado, detalhe com aprovar, reprovar, renovar e revogar, e o pedido que nasce do achado. |
 | `prototipo-auditoria.html` | Auditoria | Linha do tempo só de leitura, com antes e depois de cada alteração. Categoria Fatias. |
 | `prototipo-fontes.html` | Escolha da fonte | Comparação das 5 opções avaliadas; a escolhida está marcada. |

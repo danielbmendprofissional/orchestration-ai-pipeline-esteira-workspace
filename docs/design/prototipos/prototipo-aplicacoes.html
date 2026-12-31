@@ -5,6 +5,8 @@
 <link rel="stylesheet" href="base.css">
 <style>
 [hidden]{display:none!important}
+.modos{display:flex;flex-direction:column;gap:8px}.modo{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--ln2);border-radius:10px;padding:12px 14px;cursor:pointer}
+.modo.on{border-color:var(--blue2);background:var(--blue-bg)}.modo small{display:block;color:var(--tx2);margin-top:3px}
 .topo{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 18px}
 .topo h1{margin-right:auto}
 .filtrobar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
@@ -160,7 +162,7 @@ tr.nova td{background:#0A4EE40D}
         <button class="tab on" data-aba="projetos"><svg class="i"><use href="#i-box"/></svg>Projetos <span class="n" data-n-proj></span></button>
         <button class="tab" data-aba="ambientes"><svg class="i"><use href="#i-server"/></svg>Ambientes e destinos</button>
         <button class="tab" data-aba="docs"><svg class="i"><use href="#i-file"/></svg>Documentação</button>
-        <button class="tab" data-aba="politica"><svg class="i"><use href="#i-shield"/></svg>Política de segurança</button>
+        <button class="tab" data-aba="politica"><svg class="i"><use href="#i-shield"/></svg>Política de segurança</button><button class="tab" data-aba="dast"><svg class="i"><use href="#i-bug"/></svg>DAST</button>
         <button class="tab" data-aba="papeis"><svg class="i"><use href="#i-users"/></svg>Pessoas e papéis <span class="n" data-n-pes></span></button>
       </div>
       <div id="aba" aria-live="polite"></div>
@@ -299,7 +301,7 @@ function detalhe(){
   $('[data-editar]').hidden=!pode.criar();
   $('[data-n-proj]').textContent=dados.projetos.length;$('[data-n-pes]').textContent=dados.papeis.length;
   document.querySelectorAll('[data-aba]').forEach(t=>t.classList.toggle('on',t.dataset.aba===aba));
-  ({projetos:abaProjetos,ambientes:abaAmbientes,docs:abaDocs,politica:abaPolitica,papeis:abaPapeis})[aba]();
+  ({projetos:abaProjetos,ambientes:abaAmbientes,docs:abaDocs,politica:abaPolitica,dast:abaDast,papeis:abaPapeis})[aba]();
 }
 document.querySelectorAll('[data-aba]').forEach(t=>t.onclick=()=>{aba=t.dataset.aba;detalhe()});
 const soLeitura=quemAltera=>`<div class="so-leitura">${ic('lock')}Somente leitura · quem altera: ${quemAltera}</div>`;
@@ -511,6 +513,22 @@ const mostrar=x=>{avisos.hidden=!x;sino.setAttribute('aria-expanded',x)};
 sino.onclick=e=>{e.stopPropagation();mostrar(avisos.hidden)};
 document.addEventListener('click',e=>{if(!avisos.hidden&&!avisos.contains(e.target))mostrar(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')mostrar(false)});
+
+const MODOS={completo:['Completo','Ataca as rotas e os formulários e grava dados no QA. Até 15 minutos de scan.'],superficial:['Superficial','Só observa as respostas, sem atacar. Poucos minutos.'],desligado:['Desligado','Não roda o DAST em nenhum ambiente.']};
+const DAST={'valuto-api':'completo','valuto-batch':'desligado'};
+const scanDe=id=>DAST[id]||'superficial';
+function abaDast(){barra('');const ed=pode.pol();
+  $('#aba').innerHTML=(ed?'':soLeitura('Aprovador técnico ou MOR'))+'<div class="box tw"><table class="clic"><thead><tr><th>Projeto</th><th>Scan no QA</th><th></th></tr></thead><tbody>'
+    +dados.projetos.map(p=>'<tr tabindex="0" data-scan="'+p.id+'"><td class="mono">'+p.id+'</td><td>'+MODOS[scanDe(p.id)][0]+'</td><td class="dir">'+ic('chev')+'</td></tr>').join('')+'</tbody></table></div>'
+    +'<p class="obs">'+ic('shield')+'Completo ou superficial vale para o QA; em HML e produção o scan é sempre superficial. Crítica e alta barram em QA e HML; em produção só avisa. Desligado vale para todos os ambientes.</p>'
+    +'<div class="links">'+linkAud('Quem mudou o scan e quando','seguranca')+'</div>';
+  document.querySelectorAll('[data-scan]').forEach(tr=>{tr.onclick=()=>gavetaScan(tr.dataset.scan);tr.onkeydown=e=>{if(e.key==='Enter')gavetaScan(tr.dataset.scan)}})}
+function gavetaScan(id){const ed=pode.pol();let m=scanDe(id);
+  const cartoes='<div class="modos" role="radiogroup" aria-label="Scan no QA">'+Object.entries(MODOS).map(([k,[n,d]])=>'<label class="modo'+(k===m?' on':'')+'"><input type="radio" name="modo" value="'+k+'" '+(k===m?'checked':'')+' '+(ed?'':'disabled')+'><span><b>'+n+'</b><small>'+d+'</small></span></label>').join('')+'</div>';
+  gaveta(topoG('<span class="pill"><span class="mono">'+id+'</span></span>','Scan DAST no QA')+cartoes+'<p class="obs" data-aviso></p>'+rodapeG(ed,'Salvar'),(g,fechar)=>{
+    const av=g.querySelector('[data-aviso]'),ver=()=>av.textContent=m==='desligado'?'Sem scan, nada desse projeto é testado em execução, em nenhum ambiente.':'';
+    g.querySelectorAll('input[name=modo]').forEach(i=>i.onchange=()=>{m=i.value;g.querySelectorAll('.modo').forEach(x=>x.classList.toggle('on',x.contains(i)));ver()});ver();
+    g.querySelector('[data-salvar]')?.addEventListener('click',()=>{DAST[id]=m;fechar();abaDast()})})}
 
 addEventListener('hashchange',()=>{aba='projetos';rota()});
 rota();
