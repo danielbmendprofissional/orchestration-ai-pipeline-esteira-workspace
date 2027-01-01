@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Atalho, opção A: tabela de marcar (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="atalho-comum.js"></script>
+<script>
+// A: uma tabela Projeto x etapa, tudo marcado. Desmarcar é um clique; o resumo diz o que vai acontecer.
+const COLUNAS = [...new Set(PROJETOS.flatMap((p) => p.etapas))];
+window.OPCAO = { corpo: () => `
+  <div class="box tw"><table><thead><tr><th>Pular</th>${COLUNAS.map((e) => `<th>${e}</th>`).join('')}</tr></thead><tbody>
+    ${PROJETOS.map((p) => `<tr><td><i class="sw" style="background:${p.cor}"></i> ${p.nome}</td>${COLUNAS.map((e) => `<td>${p.etapas.includes(e) ? `<input type="checkbox" aria-label="Pular ${e} de ${p.nome}" ${pular.has(chave(p, e)) ? 'checked' : ''} onchange="alternar('${chave(p, e)}')">` : ''}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>
+  ${pular.size < TODAS.length ? '<button type="button" class="link-aud" style="background:none;border:0" onclick="marcarTudo()">Marcar tudo de novo</button>' : ''}
+  <div class="resumo-a" role="status">${resumo()}</div>` };
+desenhar();
+</script>
+</body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Atalho, opção C: clicar no mapa (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="atalho-comum.js"></script>
+<script>
+// C: o mesmo desenho das Etapas dentro da gaveta. Clicar no cartão alterna entre pular e rodar.
+window.OPCAO = { corpo: () => `
+  <p class="txt" style="margin-bottom:10px">Clique numa etapa para pular ou voltar a rodar.</p>
+  <div class="canvas lanes">${PROJETOS.map((p) => `<div><div style="font-weight:600;font-size:13px;margin-bottom:8px"><i class="sw" style="background:${p.cor}"></i> ${p.nome}</div><div class="map">
+    ${p.etapas.map((e) => { const fora = pular.has(chave(p, e)); return `<button type="button" class="st ${fora ? 'pula' : ''}" aria-pressed="${fora}" aria-label="${e} de ${p.nome}" onclick="alternar('${chave(p, e)}')"><span class="t">${e}</span><span class="ic">${ico(fora ? 'pular' : e === 'QA' ? 'flask' : 'server', 'lg')}</span><span class="s"><span class="stat ${fora ? '' : 'none'}">${fora ? 'Vai pular' : 'Vai rodar'}</span></span></button>`; }).join('')}
+    <div class="st"><span class="t">PRD</span><span class="ic">${ico('rocket', 'lg')}</span><span class="s"><span class="stat none">Sempre roda</span></span></div>
+  </div></div>`).join('')}</div>
+  ${pular.size < TODAS.length ? '<button type="button" class="link-aud" style="background:none;border:0" onclick="marcarTudo()">Pular tudo de novo</button>' : ''}` };
+desenhar();
+</script>
+</body></html>

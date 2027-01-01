@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Avisos, opção B: um cartão só (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="aviso-comum.js"></script>
+<script>
+// B: um pop-up só. O aviso mais importante aparece inteiro; os outros viram linhas que abrem no clique.
+let aberto = null;
+window.OPCAO = { desenhar: (avisos) => {
+  const alvo = document.getElementById('pops');
+  if (!avisos.length) { alvo.innerHTML = ''; return; }
+  const atual = avisos.find((a) => a.chave === aberto) ?? avisos[0];
+  const outros = avisos.filter((a) => a !== atual);
+  alvo.innerHTML = `<div class="pop ${atual.tom}" role="status">
+    <div class="corpo">${giro(atual)}<div><strong>${atual.titulo}</strong><p>${atual.texto}</p>${botao(atual)}</div></div>${xis(atual.chave)}${barra(atual)}
+    ${outros.map((a) => `<button type="button" class="linha" onclick="aberto='${a.chave}';pintar()"><span class="rot">${giro(a)}${a.titulo}</span>${ico('chev')}</button>`).join('')}
+  </div>`;
+} };
+iniciar();
+</script>
+</body></html>

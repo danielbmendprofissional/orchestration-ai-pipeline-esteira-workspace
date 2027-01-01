@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Atalho, opção B: tudo ou escolher (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="atalho-comum.js"></script>
+<script>
+// B: duas opções. "Tudo até a produção" já vem marcada; a lista por Projeto só aparece em "Escolher".
+let escolhendo = false;
+const modo = (v) => { escolhendo = v; if (!v) pular = new Set(TODAS); desenhar(); };
+window.OPCAO = { corpo: () => `
+  <div class="box">
+    <label class="linha" style="cursor:pointer"><span class="rot"><input type="radio" name="modo" ${escolhendo ? '' : 'checked'} onchange="modo(false)">Pular tudo até a produção</span><span class="val">todos os Projetos</span></label>
+    <label class="linha" style="cursor:pointer"><span class="rot"><input type="radio" name="modo" ${escolhendo ? 'checked' : ''} onchange="modo(true)">Escolher o que pular</span></label>
+  </div>
+  ${escolhendo ? `<div class="box" style="margin-top:12px">${PROJETOS.map((p) => `<div class="linha"><span class="rot"><i class="sw" style="background:${p.cor}"></i>${p.nome}</span><span class="val">${p.etapas.map((e) => `<button type="button" class="f ${pular.has(chave(p, e)) ? 'on' : ''}" aria-pressed="${pular.has(chave(p, e))}" onclick="alternar('${chave(p, e)}')">${pular.has(chave(p, e)) ? ico('check') : ''}Pular ${e}</button>`).join('')}</span></div>`).join('')}</div>
+  <div class="resumo-a" role="status">${resumo()}</div>` : ''}` };
+desenhar();
+</script>
+</body></html>

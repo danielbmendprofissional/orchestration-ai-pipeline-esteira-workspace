@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Avisos, opção C: cartões com sino (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="aviso-comum.js"></script>
+<script>
+// C: os cartões da opção A e um sino no cabeçalho que guarda o que saiu da tela, para reler.
+const guardados = new Map(); let sinoAberto = false;
+window.OPCAO = { desenhar: (avisos) => {
+  avisos.forEach((a) => guardados.set(a.chave, a));
+  document.getElementById('pops').innerHTML = sinoAberto ? '' : avisos.map(cartao).join('');
+  const lista = [...guardados.values()];
+  document.getElementById('topo').innerHTML = `<div class="sino-wrap"><button type="button" class="sino" aria-label="Avisos" aria-expanded="${sinoAberto}" onclick="sinoAberto=!sinoAberto;pintar()">${ico('bell')}${lista.length ? `<span class="bolinha">${lista.length}</span>` : ''}</button>
+    ${sinoAberto ? `<div class="avisos"><div class="av-h">Avisos desta tela</div>${lista.map((a) => `<div class="av-i">${giro(a)}<div><strong>${a.titulo}</strong><p>${a.texto}</p>${botao(a)}</div></div>`).join('')}</div>` : ''}</div>`;
+} };
+const trocarBase = trocar;
+trocar = (k) => { guardados.clear(); sinoAberto = false; trocarBase(k); };
+iniciar();
+</script>
+</body></html>

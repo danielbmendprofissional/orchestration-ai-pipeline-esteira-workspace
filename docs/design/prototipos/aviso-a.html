@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Avisos, opção A: pilha de cartões (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="aviso-comum.js"></script>
+<script>
+// A: um cartão por aviso, empilhados, cada um com a própria barra de tempo e o próprio X.
+window.OPCAO = { desenhar: (avisos) => { document.getElementById('pops').innerHTML = avisos.map(cartao).join(''); } };
+iniciar();
+</script>
+</body></html>
