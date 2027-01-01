@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Falha, opção A (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="falha-comum.js"></script>
+<script>
+// A: o erro fica aberto na própria página, no painel da Etapa, sem clique.
+function desenhar() {
+  const x = atual, s = situacao(x);
+  const titulo = x.concluida ? x.depois : x.titulo;
+  const faixa = s === "falhou" ? "bad" : s === "ok" ? "cinza" : "run";
+  tela.innerHTML = cabecalho("a") + `
+    <section class="panel" aria-live="polite">
+      <div class="faixa ${faixa}">${ico(ESTADO[s].icone, s === "rodando" ? "spin" : "")}<div><b>${titulo}</b><p>${x.acao} em ${x.projeto}, ${x.quando}</p></div></div>
+      <div class="bloco" style="padding:0">
+        ${listaDePassos(x)}
+        ${erros(x)}
+        <div class="acoes-l">${botaoRetry(x)}${linkPipeline(x)}</div>
+      </div>
+    </section>`;
+}
+desenhar();
+</script>
+</body></html>

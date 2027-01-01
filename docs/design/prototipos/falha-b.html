@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Falha, opção B (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="falha-comum.js"></script>
+<script>
+// B: a página mostra uma linha por Projeto; o clique abre a gaveta com passos, erro e botões.
+let aberta = false;
+function desenhar() {
+  const x = atual, s = situacao(x);
+  const outro = x.projeto.endsWith("api") ? "apresentacao-frontend" : "apresentacao-api";
+  tela.innerHTML = cabecalho("b") + `
+    <section class="panel">
+      <div class="ph"><h2>${CENARIOS[cenario].etapa}</h2></div>
+      <div class="box tw"><table class="clic">
+        <thead><tr><th>Projeto</th><th>O que rodou</th><th>Situação</th><th>Quando</th><th></th></tr></thead>
+        <tbody>
+          <tr onclick="abrir()"><td>${x.projeto}</td><td>${x.acao}</td><td>${status(s)}</td><td>${x.quando}</td>
+            <td class="dir"><button type="button" class="btn g sm">${s === "falhou" || s === "aviso" ? "Ver o erro" : "Acompanhar"} ${ico("chev")}</button></td></tr>
+          <tr><td>${outro}</td><td>${x.acao}</td><td>${status("ok")}</td><td>${x.quando}</td><td></td></tr>
+        </tbody></table></div>
+    </section>
+    ${aberta ? `<div class="veu" onclick="fechar()"></div>
+    <aside class="gaveta" role="dialog" aria-modal="true" aria-label="${x.acao}">
+      <div class="dh"><div>${status(s)}<h2>${x.concluida ? x.depois : x.titulo}</h2><p class="txt">${x.acao} em ${x.projeto}, ${x.quando}</p></div>
+        <button type="button" class="x" aria-label="Fechar" onclick="fechar()">${ico("x")}</button></div>
+      ${listaDePassos(x, true)}
+      <div class="bloco" style="padding:16px 0">${erros(x)}<div class="acoes-l">${botaoRetry(x)}${linkPipeline(x)}</div></div>
+    </aside>` : ""}`;
+}
+function abrir() { aberta = true; desenhar(); }
+function fechar() { aberta = false; desenhar(); }
+document.addEventListener("keydown", (e) => e.key === "Escape" && fechar());
+desenhar();
+</script>
+</body></html>

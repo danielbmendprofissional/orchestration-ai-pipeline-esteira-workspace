@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Falha, opção C (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="falha-comum.js"></script>
+<script>
+// C: uma lista de tudo o que rodou na Entrega, a mais recente primeiro e ordenável; a linha abre no lugar.
+let aberta = 0, ordem = { coluna: "ordem", sentido: -1 };
+const colunas = { acao: "O que rodou", projeto: "Projeto", situacao: "Situação", ordem: "Quando" };
+function desenhar() {
+  const linhas = [{ ...atual, ordem: 9, id: 0 }, ...ANTERIORES.map((a, i) => ({ ...a, id: i + 1 }))].map((l) => ({ ...l, situacao: situacao(l) }));
+  linhas.sort((a, b) => (a[ordem.coluna] > b[ordem.coluna] ? 1 : a[ordem.coluna] < b[ordem.coluna] ? -1 : 0) * ordem.sentido);
+  tela.innerHTML = cabecalho("c") + `
+    <div class="tabs" role="tablist"><button class="tab" role="tab" onclick="avisar(\x27Aba de hoje, sem mudança neste protótipo.\x27)">Fatias</button><button class="tab on" role="tab" aria-selected="true">Execuções <span class="n">${linhas.length}</span></button></div>
+    <div class="box tw"><table class="clic">
+      <thead><tr>${Object.entries(colunas).map(([k, r]) => `<th aria-sort="${ordem.coluna === k ? (ordem.sentido > 0 ? "ascending" : "descending") : "none"}"><button type="button" class="ord" onclick="ordenar(\x27${k}\x27)">${r} <span aria-hidden="true">${ordem.coluna === k ? (ordem.sentido > 0 ? "▲" : "▼") : "↕"}</span></button></th>`).join("")}<th></th></tr></thead>
+      <tbody>${linhas.map((l) => `
+        <tr onclick="alternar(${l.id})"><td>${l.acao}</td><td>${l.projeto}</td><td>${status(l.situacao)}</td><td>${l.quando}</td>
+          <td class="dir"><button type="button" class="btn g sm" aria-expanded="${aberta === l.id}">${aberta === l.id ? "Fechar" : "Abrir"}</button></td></tr>
+        ${aberta === l.id ? `<tr class="det"><td colspan="5"><div class="bloco">${listaDePassos(l)}${erros(l)}<div class="acoes-l">${l.id === 0 ? botaoRetry(l) : ""}${linkPipeline(l)}</div></div></td></tr>` : ""}`).join("")}
+      </tbody></table></div>`;
+}
+function alternar(id) { aberta = aberta === id ? null : id; desenhar(); }
+function ordenar(k) { ordem = { coluna: k, sentido: ordem.coluna === k ? -ordem.sentido : 1 }; desenhar(); }
+document.head.insertAdjacentHTML("beforeend", "<style>.ord{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}tr.det td{background:var(--bg);white-space:normal;cursor:default}table.clic tbody tr.det:hover td{background:var(--bg)}</style>");
+desenhar();
+</script>
+</body></html>
