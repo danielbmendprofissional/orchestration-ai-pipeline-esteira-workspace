@@ -11,7 +11,7 @@ existiam comparando fotos, sem partir do protótipo.
 
 - **Entrega:** número `E-12`, stack e versão atual de produção, título das Fatias e links de issue, MR e commit, "Vão
   junto" e MRs sem Fatia, "coberta por Exceção" nos contadores, DAST e réplicas, bloco Versão/Ordem/Backup do PRD.
-- **Rollback:** os passos saem só do estado. Faltam datas do pedido e do fim, tentativa, versão alvo,
+- **Rollback:** os passos saem só do estado. Faltam tentativa,
   deploy por Destino e código da falha. O link da pipeline o rollback já tem.
 - **Painel:** número de Fatias por Aplicação no seletor, "Entrega superada", flags por ambiente, link da Entrega e o
   grupo de Fatias na Liberação.
@@ -68,3 +68,8 @@ Projeto com a pipeline da `main` rodando, parada ou com falha aparece com o link
   produção", para quem aceita exceção em lote.
 - **Política de segurança:** para o MOR, Crítica e Alta são editáveis em QA, HML e produção, e o Ambiente aumentado
   aparece como `afrouxada` (ADR-0030).
+
+## Entrega concluída com rollback (01/01/2027)
+
+- O protótipo mostra "Liberação falhou" como segundo passo de "O que aconteceu". A tela mostra "Rollback pedido", com quem
+  pediu e o motivo: o rollback também pode ser pedido sem a Liberação ter falhado, e a leitura não guarda essa falha.
