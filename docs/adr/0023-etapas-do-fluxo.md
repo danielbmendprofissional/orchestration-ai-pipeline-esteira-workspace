@@ -25,7 +25,7 @@ A **Entrega** é o processo que o humano abre; cada **Fluxo** (a faixa de um Pro
 
 ## Avisos da tela
 
-O que antes era faixa no topo (flag aplicando, aguardando o GitLab, falha, fila, cancelamento, rollback, main fora do verde) aparece como **pop-up** no canto de cima, com X e, quando cabe, o botão da ação. Fica 15 s, ou 30 s se o texto é grande, e o tempo para com o mouse ou o teclado em cima. O que a pessoa não tratou fica no **sino** ao lado do título até ela clicar no botão ou no X. O que trava um formulário (por que não dá para abrir a Entrega) continua no próprio lugar, e a falha continua visível na Etapa e na Liberação.
+O que antes era faixa no topo (flag aplicando, aguardando o GitLab, falha, fila, cancelamento, rollback, main fora do verde) aparece como **pop-up** no canto de cima, com X e, quando cabe, o botão da ação. Fica 15 s, ou 30 s se o texto é grande, e o tempo para com o mouse ou o teclado em cima. O que a pessoa não tratou fica no **sino** ao lado do título até ela clicar no botão ou no X. A exceção é o aviso de **andamento** (flag sendo aplicado, aguardando o GitLab, Fatia sendo mesclada, fila do ambiente, front esperando a API): quando termina, sai também do sino, porque o resultado já está na tela e a falha tem aviso próprio (02/01/2027). O que trava um formulário (por que não dá para abrir a Entrega) continua no próprio lugar, e a falha continua visível na Etapa e na Liberação.
 
 ## Excluir uma Fatia
 
