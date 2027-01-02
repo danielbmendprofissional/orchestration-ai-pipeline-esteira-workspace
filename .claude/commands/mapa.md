@@ -4,7 +4,7 @@ argument-hint: "[aplicar]"
 ---
 Somente leitura: o relatório **não altera** o mapa. Com `aplicar` (depois do ok do humano a uma proposta que você mostrou), edita o `specs/README.md`. Rode da raiz do workspace.
 
-Por que existe: o mapa nasce no discovery e envelhece — protótipos, ADRs e `docs/mudancas-*.md` aparecem depois, e nada garante que viraram fatia. Este comando é a conferência que faltava.
+Por que existe: o mapa nasce no discovery e envelhece — protótipos, ADRs e pendências aparecem depois, e nada garante que viraram fatia. Este comando é a conferência que faltava.
 
 ## 1. Levantar as fontes (só o que existir)
 
@@ -12,7 +12,6 @@ Por que existe: o mapa nasce no discovery e envelhece — protótipos, ADRs e `d
 |---|---|
 | `docs/design/prototipos/README.md` (tabela de telas e "Regras de negócio decididas…") | cada tela e cada regra |
 | `docs/adr/*.md` | cada decisão que exige código, tela, infra ou mudança de template (a seção "Impacto"/"Consequences"; ADR puramente de convenção não gera item) |
-| `docs/mudancas-template.md`, `docs/mudancas-infra.md` | cada item numerado |
 | `PENDENCIAS.md` do workspace e dos repositórios de código | cada pendência que é trabalho (não "como rodar") |
 | `CONTEXT-MAP.md` (Linguagem) | operações e conceitos que precisam de funcionalidade (ex.: Cancelamento, Rollback, Sincronização, Notas de entrega) |
 | `specs/README.md` | as fatias existentes (código, repositório, depende de, toca em, status) |
