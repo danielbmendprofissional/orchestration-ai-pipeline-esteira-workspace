@@ -13,7 +13,15 @@ Status: Em grooming (02/01/2027). Quando aceita, substitui as regras das ADRs 00
 - **Só produção:** o Publicador confirma, publica com os flags desligados e faz a Liberação. O gate de segurança barra
   igual; o DAST é só o passivo.
 
+- **Hotfix e rollback:** só existem em produção.
+- **Atalho:** pula os ambientes que a pessoa marcar, um ou vários de uma vez; vem tudo marcado. A imagem nasce no
+  primeiro ambiente não pulado.
+- **DAST:** roda no ambiente onde a imagem nasce, seja qual for.
+- **API e front com ambientes diferentes:** o front espera a API só nos ambientes que os dois têm; a Abertura avisa.
+- **Mudança de cadastro com Entrega aberta:** a Entrega fica com os ambientes de quando foi criada.
+- **Escopo:** template, repositório de deploy e Esteira. O HML é criado só na `apresentacao`, para teste.
+
 ## Em aberto
 
-Hotfix, rollback, Atalho, API antes do front com ambientes diferentes, mudança de cadastro com Entrega aberta e o
-template publicar em HML.
+- Se o último ambiente pode ser pulado no Atalho.
+- Varredura **ativa** do ZAP em HML ou produção, quando a imagem nasce lá (hoje nunca: ADR-0031).
