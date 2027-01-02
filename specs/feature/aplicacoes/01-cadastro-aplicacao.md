@@ -98,7 +98,7 @@ Feature `features/aplicacoes/` (padrao-frontend: api service · domain service �
 6. Se o projeto não pertencer ao grupo da Aplicação, a Esteira deve recusar o cadastro (`projeto.fora-do-grupo`).
 7. Se o projeto já estiver cadastrado (em qualquer Aplicação), a Esteira deve recusar (`projeto.duplicado`).
 8. Quando um Projeto é cadastrado, a Esteira deve criar os 3 Ambientes (`qa`, `hml`, `producao`), todos habilitados.
-9. Se alguém tentar desabilitar `producao`, a Esteira deve recusar (`ambiente.producao-obrigatorio`).
+9. O Projeto pode ter qualquer combinação de `qa`, `hml` e `producao` (ADR-0034). Se alguém tentar desabilitar o último ambiente habilitado, a Esteira deve recusar (`ambiente.um-obrigatorio`).
 10. Se a configuração de um Destino tiver chave cujo nome indique segredo (contém `PASSWORD`, `SENHA`, `SECRET`, `TOKEN`, `KEY`, `CREDENTIAL`, sem diferenciar maiúsculas), a Esteira deve recusar (`destino.configuracao-com-segredo`) e a mensagem deve orientar a cadastrar como variável no GitLab.
 11. Se um limite de severidade for negativo, a Esteira deve recusar (`politica.limite-negativo`); `null` significa sem limite.
 11a. Em `qa`, `hml` e `producao` o modo é sempre `bloqueia` e o limite de Crítica e Alta nasce em 0 (ADR-0030). Se o modo mudar, ou se quem não é MOR aumentar o limite de Crítica ou Alta, a Esteira deve recusar (`politica.abaixo-do-minimo`). O MOR pode aumentar, e a mudança fica na Auditoria com quem fez, o antes e o depois. Endurecer é permitido a quem edita a Política (ex.: `review` bloqueando, Média com limite).
