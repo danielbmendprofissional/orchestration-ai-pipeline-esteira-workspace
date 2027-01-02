@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Rollback, opção A: filtros na mesma linha (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="rollback-comum.js"></script>
+<script>
+// A: Rollback e Hotfix são filtros na mesma linha; o aviso é um cartão acima do botão; a Entrega abre com um cartão do rollback.
+const doFiltro = (e) => E.filtro === 'todas' || (E.filtro === 'rollback' ? e.rb : E.filtro === 'hotfix' ? e.hotfix : e.grupo === E.filtro);
+const conta = (f) => { const antes = E.filtro; E.filtro = f; const n = ENTREGAS.filter(doFiltro).length; E.filtro = antes; return n; };
+const c = (id, r) => chip(id, r, conta(id), E.filtro === id);
+window.OPCAO = { nome: '<b>A · Filtros na mesma linha</b>',
+  entregas: () => topo('Entregas') + `<div class="linha">${c('abertas','Abertas')}${c('concluidas','Concluídas')}${c('canceladas','Canceladas')}<span class="sep"></span>${c('rollback','Rollback')}${c('hotfix','Hotfix')}<span class="sep"></span>${c('todas','Todas')}</div>` + tabela(ENTREGAS.filter(doFiltro)),
+  abrir: () => topo('Abrir Entrega') + formulario + `<div class="aviso"><b>${ico('alert')} Houve rollback neste Projeto</b><p>A produção voltou para a versão anterior, mas a main ainda contém o que foi revertido.</p>${dados}${confirma()}</div><div class="acoes"><button class="bt p" data-acao="abrir" ${E.confirmado ? '' : 'disabled'}>Abrir Entrega</button></div>`,
+  entrega: () => `<div class="titulo"><h1>Versão da API</h1>${pill(['bad','fail','Concluída com rollback'])}<span class="pill">Fatia excluída</span></div><div class="aviso"><b>Esta Entrega foi revertida</b><p>A produção está na versão anterior. Não há nada a fazer nesta Entrega.</p>${dados}</div>` };
+desenhar();
+</script>
+</body></html>

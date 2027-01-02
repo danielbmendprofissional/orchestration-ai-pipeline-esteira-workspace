@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Rollback, opção C: abas próprias (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="rollback-comum.js"></script>
+<script>
+// C: Rollback e Hotfix são abas com colunas próprias; o aviso é o primeiro passo da Abertura; a Entrega conta a história em ordem.
+const c = (id, r) => chip(id, r, id === 'rollback' ? 1 : id === 'hotfix' ? 1 : ENTREGAS.filter((e) => id === 'todas' || e.grupo === id).length, E.filtro === id);
+const doRollback = () => `<div class="cartao"><table><thead><tr><th>Entrega</th><th>Quando voltou</th><th>Quem pediu</th><th>Motivo</th><th>Voltou para</th></tr></thead><tbody><tr data-ir="entrega"><td><b>Versão da API</b></td><td>${RB.quando}</td><td>${RB.quem}</td><td>${RB.motivo}</td><td>api 1.3.0 · front 1.7.0</td></tr></tbody></table></div>`;
+const doHotfix = () => `<div class="cartao"><table><thead><tr><th>Hotfix</th><th>Projeto</th><th>Pedido por</th><th>Situação</th></tr></thead><tbody><tr><td><b>texto do selo</b></td><td>apresentacao-frontend 1.6.1</td><td>Dev esteira</td><td>${pill(['ok','ok','Publicado'])}</td></tr></tbody></table></div>`;
+window.OPCAO = { nome: '<b>C · Abas próprias</b>',
+  entregas: () => topo('Entregas') + `<div class="linha">${c('abertas','Abertas')}${c('concluidas','Concluídas')}${c('canceladas','Canceladas')}${c('rollback','Rollback')}${c('hotfix','Hotfix')}${c('todas','Todas')}</div>` + (E.filtro === 'rollback' ? doRollback() : E.filtro === 'hotfix' ? doHotfix() : tabela(ENTREGAS.filter((e) => E.filtro === 'todas' || e.grupo === E.filtro))),
+  abrir: () => topo('Abrir Entrega') + `<div class="aviso" style="margin-bottom:16px"><b>1. Rollback anterior ${E.confirmado ? '· conferido' : '· falta confirmar'}</b><p>A main ainda contém o que foi revertido.</p>${dados}${confirma()}</div>` + formulario + `<div class="acoes"><button class="bt p" data-acao="abrir" ${E.confirmado ? '' : 'disabled'} title="${E.confirmado ? '' : 'Falta: confirmar a correção do rollback'}">Abrir Entrega</button></div>`,
+  entrega: () => `<div class="titulo"><h1>Versão da API</h1>${pill(['bad','fail','Concluída com rollback'])}<span class="pill">Fatia excluída</span></div><div class="cartao"><h2>O que aconteceu</h2><ul class="tl"><li><b>Publicada em produção</b><small>01/01/2027 18:55 · api 1.4.0 e front 1.8.0</small></li><li class="bad"><b>Liberação falhou</b><small>${RB.motivo}</small></li><li class="bad"><b>Rollback concluído</b><small>${RB.quando} · ${RB.quem} · ${RB.projetos}</small></li><li><b>Fatia B10 excluída</b><small>A limpeza é a B10-L.</small></li></ul><p>Não há nada a fazer nesta Entrega. A próxima pede a confirmação da correção.</p></div>` };
+desenhar();
+</script>
+</body></html>

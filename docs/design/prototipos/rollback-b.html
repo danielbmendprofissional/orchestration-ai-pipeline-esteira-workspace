@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Esteira — Rollback, opção B: filtros que combinam (protótipo)</title>
+<link rel="stylesheet" href="base.css"></head>
+<body data-pagina="entregas">
+<nav data-menu></nav>
+<main><div id="tela"></div></main>
+<script src="comum.js"></script>
+<script src="rollback-comum.js"></script>
+<script>
+// B: o estado (Abertas, Concluídas...) combina com as marcas Com rollback e Hotfix; o aviso é um pop-up ao clicar em Abrir Entrega; o rollback aparece no mapa de etapas.
+const porEstado = (e) => E.filtro === 'todas' || e.grupo === E.filtro;
+const porMarca = (e) => !E.extra || (E.extra === 'rollback' ? e.rb : e.hotfix);
+const c = (id, r) => chip(id, r, ENTREGAS.filter((e) => (id === 'todas' || e.grupo === id) && porMarca(e)).length, E.filtro === id);
+const m = (id, r) => chip(id, r, ENTREGAS.filter((e) => porEstado(e) && (id === 'rollback' ? e.rb : e.hotfix)).length, E.extra === id, 'data-extra');
+const no = (t, s, cls = '') => `<div class="no ${cls}"><b>${t}</b><small>${s}</small></div>`;
+window.OPCAO = { nome: '<b>B · Filtros que combinam</b>',
+  entregas: () => topo('Entregas') + `<div class="linha">${c('abertas','Abertas')}${c('concluidas','Concluídas')}${c('canceladas','Canceladas')}${c('todas','Todas')}</div><div class="linha">Mostrar só: ${m('rollback','Com rollback')}${m('hotfix','Hotfix')}</div>` + tabela(ENTREGAS.filter((e) => porEstado(e) && porMarca(e))),
+  abrir: () => topo('Abrir Entrega') + formulario + `<div class="acoes"><button class="bt p" data-acao="pedir">Abrir Entrega</button></div>` + (E.dialogo ? `<div class="veu"><div role="dialog" aria-modal="true" aria-label="Houve rollback"><h2>Antes de abrir: houve rollback</h2><p>A main ainda contém o que foi revertido. Esta Entrega leva a main inteira.</p>${dados}${confirma()}<div class="acoes"><button class="bt" data-acao="voltar">Voltar</button><button class="bt p" data-acao="abrir" ${E.confirmado ? '' : 'disabled'}>Abrir Entrega</button></div></div></div>` : ''),
+  entrega: () => `<div class="titulo"><h1>Versão da API</h1>${pill(['bad','fail','Concluída com rollback'])}<span class="pill">Fatia excluída</span></div><div class="cartao"><h2>Etapas</h2><div class="mapa">${no('apresentacao-api','1.4.0')}${no('Abertura','Concluída')}${no('QA','Pulada')}${no('PRD','Revertida para 1.3.0','rev')}${no('Liberação','Excluída')}${no('apresentacao-frontend','1.8.0')}${no('Abertura','Concluída')}${no('QA','Pulada')}${no('PRD','Revertida para 1.7.0','rev')}${no('Liberação','Excluída')}</div></div><div class="cartao"><h2>Rollback concluído</h2>${dados}</div>` };
+desenhar();
+</script>
+</body></html>
