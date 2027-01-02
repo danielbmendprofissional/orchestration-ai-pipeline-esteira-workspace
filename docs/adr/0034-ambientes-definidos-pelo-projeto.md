@@ -11,7 +11,7 @@ deixam a varredura ativa no `qa`.
   liberadas.
 - **Versão `X.Y.Z` é só de produção.** Sem produção não há versão.
 - **Só produção:** o Publicador confirma, publica com os flags desligados e faz a Liberação. O gate de segurança barra
-  igual; o DAST é só o passivo.
+  igual; o DAST segue o modo que o dono escolheu.
 
 - **Hotfix e rollback:** só existem em produção.
 - **Atalho:** pula os ambientes que a pessoa marcar, um ou vários de uma vez; vem tudo marcado. O último ambiente nunca é pulado. A imagem nasce no
