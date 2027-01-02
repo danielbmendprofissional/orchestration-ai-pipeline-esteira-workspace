@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login C</title><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="login.css">
+<style>
+.vitrine{background:linear-gradient(200deg,#0a4ee4 -30%,#071b52 30%,#050608 75%)}
+.vitrine h2{min-height:1.2em}.vitrine>p{min-height:3em;color:var(--tx2)}
+.slide{position:absolute;left:0;right:0;top:50%;opacity:0;transform:translate(40px,-50%);transition:opacity .6s,transform .8s var(--sai);pointer-events:none;margin:0 20px}
+.slide.on{opacity:1;transform:translate(0,-50%)}
+.slide.peca{padding:24px}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.abas button{border:0;background:none;text-align:left;color:var(--mu);font-size:13px;font-weight:600;padding:0}
+.abas button span{display:block;height:3px;background:#ffffff2b;border-radius:3px;margin-bottom:9px;overflow:hidden}
+.abas button i{display:block;height:100%;background:#fff;transform:scaleX(0);transform-origin:left}
+.abas button.on{color:#fff}.abas button.on i{animation:enche 4.5s linear forwards}@keyframes enche{to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.abas button.on i{transform:scaleX(1)}}
+</style></head><body><script src="login-comum.js"></script><script>
+montar('c', `<h2></h2><p></p><div class="palco"><div class="cena">
+<div class="slide peca"><h3>Etapas<span class="mono">pagamentos · 1.3.0</span></h3>${mapa()}</div>
+<div class="slide peca"><h3>Análises do QA<span class="okt">${ic('ok')}Gate liberado</span></h3>${sev()}<div style="--c:1fr auto;margin-top:16px">${['Código','Dependências','Imagem','Aplicação no ar'].map(n=>`<div class="lin"><span>${n}</span><span class="okt">${ic('ok')}Passou</span></div>`).join('')}</div></div>
+<div class="slide peca"><h3>Quem decidiu o quê<span class="mono">Entrega 16</span></h3>${trilha()}</div>
+<div class="slide peca"><h3>Flags em produção</h3>${flags()}</div></div></div>
+<div class="abas">${['Publicar','Analisar','Aprovar','Liberar'].map(n=>`<button><span><i></i></span>${n}</button>`).join('')}</div>`);
+const T = [['Uma Entrega, um caminho só.','A mesma imagem vai do QA à produção, com a API antes do front.'],
+ ['Nada passa sem ser examinado.','Código, dependências, imagem e aplicação no ar, e o gate decide.'],
+ ['Cada decisão fica registrada.','Quem aprovou, quando e com qual evidência.'],
+ ['Publicar não é liberar.','A versão chega desligada, e você liga quando quiser.']];
+const slides = [...document.querySelectorAll('.slide')], abas = [...document.querySelectorAll('.abas button')];
+const parado = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let n = 0, relogio;
+function ir(i){ n = i; clearTimeout(relogio);
+  slides.forEach((s,j) => s.classList.toggle('on', j===i)); abas.forEach(a => a.classList.remove('on')); void document.body.offsetWidth; abas[i].classList.add('on');
+  document.querySelector('.vitrine h2').textContent = T[i][0]; document.querySelector('.vitrine>p').textContent = T[i][1];
+  if (!parado) relogio = setTimeout(() => ir((n+1)%4), 4500); }
+abas.forEach((a,i) => a.onclick = () => ir(i)); ir(0);
+</script></body></html>

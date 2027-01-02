@@ -20,6 +20,7 @@ Para ver: abra qualquer `prototipo-*.html` no navegador. Precisa de internet só
 | `prototipo-excecoes.html` | Exceções | Lista por estado, detalhe com aprovar, reprovar, renovar e revogar, e o pedido que nasce do achado. |
 | `prototipo-auditoria.html` | Auditoria | Linha do tempo só de leitura, com antes e depois de cada alteração. Categoria Fatias. |
 | `falha-a.html`, `falha-b.html`, `falha-c.html` | Falha e acompanhamento de execução | 3 opções para escolher (01/01/2027): erro na própria página, gaveta ou lista de execuções. Com retry e o caso "liberada, sem registro". |
+| `login-a.html`, `login-b.html`, `login-c.html` | Tela de login do Keycloak: **Escolhido em 02/01/2027: o B, escuro, login à esquerda.** Mapa ao vivo, painéis em camadas ou a jornada em 4 cenas. A barra de baixo troca o lado, claro/escuro e o erro. |
 | `prototipo-fontes.html` | Escolha da fonte | Comparação das 5 opções avaliadas; a escolhida está marcada. |
 | `proposta-paginacao-desligar-liberacao.html` | Paginação, Desligar, Liberação e aviso na Abertura | Desenho aprovado em 30/12/2026 (ADR-0029). |
 | `logo-cao.html` | Logo | Logo aprovado. |

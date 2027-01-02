@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login A</title><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="login.css">
+<style>
+.vitrine{background:radial-gradient(120% 90% at 70% 100%,#0a4ee42e,transparent 60%),#000}
+.vitrine:before{content:"";position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#ffffff1f 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(transparent,#000 70%)}
+.cena{perspective:1600px}
+.quadro{position:absolute;left:20px;top:46px;width:720px;transform:rotateX(9deg) rotateY(-9deg);transform-style:preserve-3d}
+.solta{position:absolute;transition:opacity .6s,transform .7s var(--sai)}
+.s1{left:-14px;top:388px;width:440px;transform:translateZ(80px)}.s2{right:-10px;top:372px;width:286px;transform:translateZ(130px)}
+.solta.fora{opacity:0;transform:translateY(30px)}
+</style></head><body><script src="login-comum.js"></script><script>
+montar('a', `<h2>Toda versão passa por aqui até a produção.</h2><p>Abertura, QA, produção e liberação, cada decisão com a evidência ao lado.</p>
+<div class="palco"><div class="cena"><div class="quadro"><div class="peca"><h3>Entrega 16<span class="mono">pagamentos · 1.3.0</span></h3>${mapa()}</div>
+<div class="peca solta s1"><h3>Análises do QA<span class="okt">${ic('ok')}Gate liberado</span></h3>${sev()}</div>
+<div class="peca solta s2"><h3>Flags em produção</h3>${flags()}</div></div></div></div>`);
+const parado = matchMedia('(prefers-reduced-motion:reduce)').matches;
+let n = parado ? 5 : 0;
+function quadro(){ passo(n);
+  document.querySelector('.s1').classList.toggle('fora', n < 2);
+  document.querySelector('.s2').classList.toggle('fora', n < 5);
+  document.querySelectorAll('.chave').forEach(c => c.classList.toggle('on', n >= 5)); }
+quadro(); if (!parado) setInterval(() => { n = n >= 7 ? 0 : n + 1; quadro(); }, 1700);
+</script></body></html>

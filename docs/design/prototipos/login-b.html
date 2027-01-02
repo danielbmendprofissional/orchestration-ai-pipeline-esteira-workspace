@@ -1,0 +1,38 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login B</title><link href="https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="login.css">
+<style>
+.vitrine{background:linear-gradient(160deg,#0b1a44,#050608 55%)}
+.cena{perspective:1500px}
+.pilha{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(calc(14deg + var(--my,0deg))) rotateY(calc(-13deg + var(--mx,0deg))) rotateZ(3deg);transition:transform .6s var(--sai)}
+.pilha .peca{position:absolute;animation:boia 9s ease-in-out infinite alternate}
+@keyframes boia{to{translate:0 -14px}}
+.cena{width:850px;height:740px}
+.c1{left:74px;top:118px;width:720px;transform:translateZ(0)}
+.c2{left:50px;top:-18px;width:310px;transform:translateZ(-60px);opacity:.75;animation-delay:-3s!important}
+.c3{left:440px;top:0;width:370px;transform:translateZ(80px);opacity:.94;animation-delay:-5s!important}
+.c4{left:440px;top:526px;width:400px;transform:translateZ(60px);background:#101012f2;animation-delay:-2s!important}
+.c6{left:30px;top:484px;width:384px;transform:translateZ(80px);background:#101012f7;animation-delay:-7s!important}
+.selo{display:inline-flex;gap:6px;align-items:center;border:1px solid #f8514966;background:#f851491a;color:var(--bad-tx);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:600}
+.c6 h4{font-size:16px;line-height:1.3;margin:10px 0 12px}
+.c6 dl{display:grid;grid-template-columns:84px 1fr;gap:8px 10px;font-size:12px;align-items:center}
+.c6 dt{color:var(--mu)}.c6 dd{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.alta{border:1px solid #d2992266;background:#d299221a;color:var(--run-tx);border-radius:999px;padding:1px 10px;font-weight:600}
+.amb{border:1px dashed var(--ln2);border-radius:6px;padding:1px 6px;font-size:11px;color:var(--di);text-decoration:line-through}.amb.vale{border-style:solid;color:var(--tx);text-decoration:none;font-weight:600}
+.av{width:20px;height:20px;border-radius:50%;background:var(--blue);display:grid;place-items:center;font-size:9px;font-weight:700}
+.onde{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;margin-top:12px;font-family:var(--mono);font-size:12px}.onde small{display:block;color:var(--di);font-family:var(--sans)}
+.vitrine:after{content:"";position:absolute;inset:auto 0 0;height:14%;background:linear-gradient(transparent,#050608);pointer-events:none}
+</style></head><body><script src="login-comum.js"></script><script>
+montar('b', `<h2>Da fatia à produção, tudo à vista.</h2><p>Etapas, análises, exceções, flags e auditoria no mesmo lugar.</p>
+<div class="palco"><div class="cena"><div class="pilha">
+<div class="peca c2"><h3>Flags em produção</h3>${flags()}</div>
+<div class="peca c1"><h3>Etapas<span class="mono">pagamentos · 1.3.0</span></h3>${mapa()}</div>
+<div class="peca c3"><h3>Auditoria</h3>${trilha()}</div>
+<div class="peca c4"><h3>Análises<span class="okt">${ic('ok')}Gate liberado</span></h3>${sev()}</div>
+<div class="peca c6"><span class="selo">Vencida · bloqueia de novo</span><h4>Improper Handling of Exceptional Conditions in Newtonsoft.Json</h4>
+<dl><dt>Achado</dt><dd><span class="alta">Alta</span><span class="mono">trivy-image · CVE-2024-21907</span></dd><dt>Tipo</dt><dd>Risco aceito</dd>
+<dt>Vale em</dt><dd><span class="amb">Review</span><span class="amb">QA</span><span class="amb">HML</span><span class="amb vale">PRD</span></dd><dt>Validade</dt><dd style="color:var(--bad-tx)">venceu há 1 dia</dd>
+<dt>Pedida por</dt><dd><span class="av">AL</span>Ana Lima · 30/12/2026</dd><dt>Aprovada por</dt><dd><span class="av">RC</span>Rui Costa · 30/12/2026</dd></dl>
+<div class="onde">app/Pagamentos.Api.deps.json<small>pagamentos-api · pacote: Newtonsoft.Json</small></div></div></div></div></div>`);
+const v = document.querySelector('.vitrine'), p = document.querySelector('.pilha');
+if (!matchMedia('(prefers-reduced-motion:reduce)').matches) v.onmousemove = e => { const r = v.getBoundingClientRect();
+  p.style.setProperty('--mx', ((e.clientX-r.left)/r.width-.5)*10+'deg'); p.style.setProperty('--my', (.5-(e.clientY-r.top)/r.height)*8+'deg'); };
+</script></body></html>
